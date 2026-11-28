@@ -85,7 +85,10 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
   );
 
   getIt.registerFactory<RegisterViewmodel>(
-    () => RegisterViewmodel(registerUseCase: getIt<RegisterUseCase>()),
+    () => RegisterViewmodel(
+      registerUseCase: getIt<RegisterUseCase>(),
+      getEmailAvailability: getIt<GetEmailAvailabilityUseCase>(),
+    ),
   );
 
   getIt.registerFactory<OtpVerificationViewModel>(
