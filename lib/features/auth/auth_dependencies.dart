@@ -15,8 +15,10 @@ import 'package:guardian_plus_app/features/auth/application/verify_otp_use_case.
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/google/google_sign_in_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/local/shared_preferences_session_repository.dart';
+import 'package:guardian_plus_app/features/auth/infrastructure/local/shared_preferences_sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/repositories/auth_repository_impl.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
@@ -29,6 +31,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
   getIt.registerLazySingleton<SessionRepository>(
     () => SharedPreferencesSessionRepository(preferences: preferences),
+  );
+
+  getIt.registerLazySingleton<SignUpNameRepository>(
+    () => SharedPreferencesSignUpNameRepository(preferences: preferences),
   );
 
   getIt.registerLazySingleton<AuthApi>(
@@ -48,7 +54,10 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
   );
 
   getIt.registerLazySingleton<RegisterUseCase>(
-    () => RegisterUseCase(repository: getIt<AuthRepository>()),
+    () => RegisterUseCase(
+      repository: getIt<AuthRepository>(),
+      signUpNameRepository: getIt<SignUpNameRepository>(),
+    ),
   );
 
   getIt.registerLazySingleton<VerifyOtpUseCase>(
