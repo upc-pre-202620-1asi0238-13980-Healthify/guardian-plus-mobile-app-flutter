@@ -686,6 +686,129 @@ class AppLocalizationsEs extends AppLocalizations {
   String get otpNewCodeSent => 'Te enviamos un nuevo código.';
 
   @override
+  String get authBack => 'Volver';
+
+  @override
+  String get authBackToLogin => 'Volver a iniciar sesión';
+
+  @override
+  String get authShowPassword => 'Mostrar contraseña';
+
+  @override
+  String get authHidePassword => 'Ocultar contraseña';
+
+  @override
+  String get authInvalidEmail => 'Ingresa un correo electrónico válido';
+
+  @override
+  String get authPasswordTooShort =>
+      'La contraseña debe tener al menos 8 caracteres';
+
+  @override
+  String get authPasswordsMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get authEmailTaken => 'Ya existe una cuenta con este correo';
+
+  @override
+  String get authTermsPrefix => 'Al registrarte, aceptas los ';
+
+  @override
+  String get authTermsOfUse => 'Términos de uso';
+
+  @override
+  String get authTermsAnd => ' y la ';
+
+  @override
+  String get authPrivacyPolicy => 'Política de privacidad';
+
+  @override
+  String get registerHeaderTitle => 'Tu primera\nguardia.';
+
+  @override
+  String get registerHeaderSubtitle =>
+      'Únete a miles de cuidadores que confían en Guardian+.';
+
+  @override
+  String get registerRoleSubtitle => 'Regístrate como cuidador principal';
+
+  @override
+  String get registerSubmit => 'Crear cuenta de cuidador';
+
+  @override
+  String get registerDivider => 'o regístrate con';
+
+  @override
+  String get registerWithGoogle => 'Registrarse con Google';
+
+  @override
+  String get registerHaveAccount => '¿Ya tienes cuenta? ';
+
+  @override
+  String get otpHeaderTitle => 'Verifica\ntu identidad.';
+
+  @override
+  String get otpHeaderSubtitle =>
+      'Confirmamos que eres tú antes de darte acceso.';
+
+  @override
+  String get otpTitle => 'Código de verificación';
+
+  @override
+  String get otpResendCodeIn => 'Reenviar código en ';
+
+  @override
+  String otpExpiry(String time) {
+    return 'El código expira en $time. Nunca lo compartas con nadie, incluyendo el soporte de Guardian+.';
+  }
+
+  @override
+  String get otpExpiryTime => '10 minutos';
+
+  @override
+  String get forgotHeaderTitle => 'Recupera\ntu acceso.';
+
+  @override
+  String get forgotHeaderSubtitle =>
+      'Te enviaremos un código para restablecer tu contraseña.';
+
+  @override
+  String get forgotTitle => 'Recuperar contraseña';
+
+  @override
+  String get forgotSubtitle => 'Ingresa el correo asociado a tu cuenta';
+
+  @override
+  String get forgotSubmit => 'Enviar código de recuperación';
+
+  @override
+  String get resetHeaderTitle => 'Crea una\nnueva clave.';
+
+  @override
+  String get resetHeaderSubtitle =>
+      'Elige una contraseña que solo tú conozcas.';
+
+  @override
+  String get resetTitle => 'Nueva contraseña';
+
+  @override
+  String get resetSubtitle =>
+      'Ingresa el código del correo de recuperación y tu nueva contraseña';
+
+  @override
+  String get resetCodeLabel => 'Código de verificación';
+
+  @override
+  String get resetCodeHint => '000000';
+
+  @override
+  String get resetSubmit => 'Guardar nueva contraseña';
+
+  @override
+  String get resetDone =>
+      'Tu contraseña se actualizó. Ya puedes iniciar sesión.';
+
+  @override
   String get alertSeverityCritical => 'Crítica';
 
   @override
