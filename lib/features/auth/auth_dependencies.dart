@@ -1,11 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/login_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/logout_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/resend_email_verification_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/request_password_reset_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/resend_otp_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/reset_password_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_email_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_otp_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
@@ -56,6 +59,18 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
 
   getIt.registerLazySingleton<ResendEmailVerificationUseCase>(
     () => ResendEmailVerificationUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<GetEmailAvailabilityUseCase>(
+    () => GetEmailAvailabilityUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<RequestPasswordResetUseCase>(
+    () => RequestPasswordResetUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ResetPasswordUseCase>(
+    () => ResetPasswordUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton<LogoutUseCase>(
