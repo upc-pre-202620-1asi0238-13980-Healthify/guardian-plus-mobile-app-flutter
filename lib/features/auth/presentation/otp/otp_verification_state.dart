@@ -1,4 +1,5 @@
-const authCodeLength = 6;
+import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
+
 const resendCooldownSeconds = 30;
 
 class OtpVerificationState {

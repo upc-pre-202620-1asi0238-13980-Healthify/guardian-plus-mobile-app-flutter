@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/auth/application/resend_otp_use_case.
 import 'package:guardian_plus_app/features/auth/application/verify_email_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_otp_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/otp_purpose.dart';
+import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_state.dart';
 
 class OtpVerificationViewModel extends ChangeNotifier {
