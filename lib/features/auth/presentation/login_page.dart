@@ -189,20 +189,13 @@ class _LoginSheetState extends State<_LoginSheet> {
     );
   }
 
-  Future<void> _openRegister() async {
-    final verified = await Navigator.of(context).push<bool>(
+  void _openRegister() {
+    // The email verification that follows confirms the new account itself
+    Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RegisterPage(viewModel: getIt<RegisterViewmodel>()),
       ),
     );
-
-    if (!mounted || verified != true) {
-      return;
-    }
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.authAccountVerified)));
   }
 
   void _googleSignIn() {
