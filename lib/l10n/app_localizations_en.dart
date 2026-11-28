@@ -309,12 +309,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google Sign-In will be connected in a future update.';
 
   @override
-  String get registerJoin => 'Join Guardian+';
-
-  @override
-  String get registerSubtitle => 'Create your caregiver account';
-
-  @override
   String get registerFullName => 'Full name';
 
   @override
@@ -330,42 +324,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerConfirmPasswordHint => 'Repeat your password';
 
   @override
-  String get registerVerificationNotice =>
-      'We will send a verification code to your email.';
-
-  @override
-  String get otpVerifyEmailTitle => 'Verify your email';
-
-  @override
-  String get otpVerificationTitle => 'Verification';
-
-  @override
-  String get otpConfirmEmail => 'Confirm your email';
-
-  @override
-  String get otpCheckEmail => 'Check your email';
-
-  @override
   String get otpCodeSentPrefix => 'We sent a 6-digit code to';
-
-  @override
-  String get otpVerifyEmail => 'Verify email';
 
   @override
   String get otpVerifyCode => 'Verify code';
 
   @override
-  String get otpResending => 'Resending...';
-
-  @override
   String get otpResendCode => 'Resend code';
-
-  @override
-  String get otpResendIn => 'Resend in';
-
-  @override
-  String get otpMustVerifyBeforeLogin =>
-      'You must verify your email before signing in.';
 
   @override
   String get authLogoutQuestionPrefix =>

@@ -668,18 +668,6 @@ abstract class AppLocalizations {
   /// **'Google Sign-In will be connected in a future update.'**
   String get authGoogleSoon;
 
-  /// No description provided for @registerJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Join Guardian+'**
-  String get registerJoin;
-
-  /// No description provided for @registerSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your caregiver account'**
-  String get registerSubtitle;
-
   /// No description provided for @registerFullName.
   ///
   /// In en, this message translates to:
@@ -710,47 +698,11 @@ abstract class AppLocalizations {
   /// **'Repeat your password'**
   String get registerConfirmPasswordHint;
 
-  /// No description provided for @registerVerificationNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'We will send a verification code to your email.'**
-  String get registerVerificationNotice;
-
-  /// No description provided for @otpVerifyEmailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your email'**
-  String get otpVerifyEmailTitle;
-
-  /// No description provided for @otpVerificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification'**
-  String get otpVerificationTitle;
-
-  /// No description provided for @otpConfirmEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your email'**
-  String get otpConfirmEmail;
-
-  /// No description provided for @otpCheckEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your email'**
-  String get otpCheckEmail;
-
   /// No description provided for @otpCodeSentPrefix.
   ///
   /// In en, this message translates to:
   /// **'We sent a 6-digit code to'**
   String get otpCodeSentPrefix;
-
-  /// No description provided for @otpVerifyEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify email'**
-  String get otpVerifyEmail;
 
   /// No description provided for @otpVerifyCode.
   ///
@@ -758,29 +710,11 @@ abstract class AppLocalizations {
   /// **'Verify code'**
   String get otpVerifyCode;
 
-  /// No description provided for @otpResending.
-  ///
-  /// In en, this message translates to:
-  /// **'Resending...'**
-  String get otpResending;
-
   /// No description provided for @otpResendCode.
   ///
   /// In en, this message translates to:
   /// **'Resend code'**
   String get otpResendCode;
-
-  /// No description provided for @otpResendIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend in'**
-  String get otpResendIn;
-
-  /// No description provided for @otpMustVerifyBeforeLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'You must verify your email before signing in.'**
-  String get otpMustVerifyBeforeLogin;
 
   /// No description provided for @authLogoutQuestionPrefix.
   ///
