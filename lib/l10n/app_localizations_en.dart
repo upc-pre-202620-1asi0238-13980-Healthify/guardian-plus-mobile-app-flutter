@@ -309,6 +309,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google Sign-In will be connected in a future update.';
 
   @override
+  String get authGoogleSignInFailed =>
+      'Could not sign in with Google. Try again.';
+
+  @override
   String get registerFullName => 'Full name';
 
   @override

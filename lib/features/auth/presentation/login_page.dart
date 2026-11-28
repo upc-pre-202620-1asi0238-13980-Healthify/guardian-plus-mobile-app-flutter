@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verificatio
 import 'package:guardian_plus_app/features/auth/presentation/password_reset/forgot_password_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
+import 'package:guardian_plus_app/features/profile/presentation/start/session_start_page.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
 import 'package:guardian_plus_app/features/auth/presentation/auth_message_localizer.dart';
 
@@ -204,9 +205,17 @@ class _LoginSheetState extends State<_LoginSheet> {
         .push(MaterialPageRoute(builder: (_) => const ForgotPasswordPage()));
   }
 
-  void _googleSignIn() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.authGoogleSoon)));
+  Future<void> _googleSignIn() async {
+    final signedIn = await widget.viewModel.signInWithGoogle();
+
+    if (!mounted || !signedIn) {
+      return;
+    }
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SessionStartPage()),
+      (_) => false,
+    );
   }
 
   @override
@@ -376,7 +385,7 @@ class _LoginSheetState extends State<_LoginSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  onPressed: _googleSignIn,
+                  onPressed: state.isLoading ? null : _googleSignIn,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: 10,

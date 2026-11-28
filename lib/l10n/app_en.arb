@@ -95,6 +95,7 @@
     "authTermsNotice":  "By signing in, you accept the Terms of Use and Privacy Policy",
     "authAccountVerified":  "Account verified. You can now sign in.",
     "authGoogleSoon":  "Google Sign-In will be connected in a future update.",
+    "authGoogleSignInFailed":  "Could not sign in with Google. Try again.",
     "registerFullName":  "Full name",
     "registerFullNameHint":  "John Smith",
     "registerPasswordHint":  "Minimum 8 characters",

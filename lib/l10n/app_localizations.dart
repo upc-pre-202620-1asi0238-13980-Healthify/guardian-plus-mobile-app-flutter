@@ -668,6 +668,12 @@ abstract class AppLocalizations {
   /// **'Google Sign-In will be connected in a future update.'**
   String get authGoogleSoon;
 
+  /// No description provided for @authGoogleSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in with Google. Try again.'**
+  String get authGoogleSignInFailed;
+
   /// No description provided for @registerFullName.
   ///
   /// In en, this message translates to:

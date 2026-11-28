@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/features/auth/application/login_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/sign_in_with_google_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/otp_purpose.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_state.dart';
@@ -18,8 +19,12 @@ class LoginNavigation {
 
 class LoginViewmodel extends ChangeNotifier {
   final LoginUseCase loginUseCase;
+  final SignInWithGoogleUseCase signInWithGoogleUseCase;
 
-  LoginViewmodel({required this.loginUseCase});
+  LoginViewmodel({
+    required this.loginUseCase,
+    required this.signInWithGoogleUseCase,
+  });
 
   LoginState _state = const LoginState();
 
@@ -91,6 +96,36 @@ class LoginViewmodel extends ChangeNotifier {
       notifyListeners();
 
       return null;
+    }
+  }
+
+  /// Returns true once the platform session is kept; false when it failed or the user closed Google's picker.
+  Future<bool> signInWithGoogle() async {
+    if (_state.isLoading) {
+      return false;
+    }
+
+    _state = _state.copyWith(isLoading: true, errorMessage: null);
+
+    notifyListeners();
+
+    try {
+      final session = await signInWithGoogleUseCase.execute();
+
+      _state = _state.copyWith(isLoading: false);
+
+      notifyListeners();
+
+      return session != null;
+    } catch (error) {
+      _state = _state.copyWith(
+        isLoading: false,
+        errorMessage: error.toString(),
+      );
+
+      notifyListeners();
+
+      return false;
     }
   }
 
