@@ -18,6 +18,8 @@ import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.d
 import 'package:guardian_plus_app/features/auth/infrastructure/repositories/auth_repository_impl.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_view_model.dart';
+import 'package:guardian_plus_app/features/auth/presentation/password_reset/forgot_password_view_model.dart';
+import 'package:guardian_plus_app/features/auth/presentation/password_reset/reset_password_view_model.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -98,5 +100,15 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
       resendEmailVerification: getIt<ResendEmailVerificationUseCase>(),
       resendOtp: getIt<ResendOtpUseCase>(),
     ),
+  );
+
+  getIt.registerFactory<ForgotPasswordViewModel>(
+    () => ForgotPasswordViewModel(
+      requestPasswordReset: getIt<RequestPasswordResetUseCase>(),
+    ),
+  );
+
+  getIt.registerFactory<ResetPasswordViewModel>(
+    () => ResetPasswordViewModel(resetPassword: getIt<ResetPasswordUseCase>()),
   );
 }
