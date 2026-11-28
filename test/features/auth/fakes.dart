@@ -5,6 +5,7 @@ import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
   bool emailAvailable = true;
@@ -109,4 +110,18 @@ class FakeSessionRepository implements SessionRepository {
 
   @override
   void clear() => saved = null;
+}
+
+class FakeSignUpNameRepository implements SignUpNameRepository {
+  final names = <String, String>{};
+
+  @override
+  String? findFullName(String userAccountId) => names[userAccountId];
+
+  @override
+  void save({required String userAccountId, required String fullName}) =>
+      names[userAccountId] = fullName;
+
+  @override
+  void remove(String userAccountId) => names.remove(userAccountId);
 }
