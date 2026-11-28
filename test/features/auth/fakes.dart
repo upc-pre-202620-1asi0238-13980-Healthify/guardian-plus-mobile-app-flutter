@@ -74,4 +74,12 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> resendOtp(String userAccountId) async {}
+
+  @override
+  Future<AuthenticatedSession> signInWithGoogle(String idToken) async =>
+      AuthenticatedSession(
+        userAccountId: 'account-1',
+        accessToken: 'token',
+        expiresAt: DateTime.utc(2100),
+      );
 }
