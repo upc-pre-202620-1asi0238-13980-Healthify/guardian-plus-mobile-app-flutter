@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/profile/application/complete_onboarding_use_case.dart';
 import 'package:guardian_plus_app/features/profile/application/load_care_context_use_case.dart';
 import 'package:guardian_plus_app/features/profile/domain/profile_repository.dart';
@@ -24,6 +25,7 @@ void setupProfile(GetIt getIt) {
       sessionRepository: getIt<SessionRepository>(),
       profileRepository: getIt<ProfileRepository>(),
       careContextStore: getIt<CareContextStore>(),
+      signUpNameRepository: getIt<SignUpNameRepository>(),
     ),
   );
 
