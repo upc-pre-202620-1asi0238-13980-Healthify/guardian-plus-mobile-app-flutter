@@ -69,6 +69,18 @@ class AuthApi {
     );
   }
 
+  Future<AuthenticatedSessionDto> signInWithGoogle(String idToken) async {
+    final json = await apiClient.post(
+      'auth/google',
+      authenticated: false,
+      body: {'idToken': idToken},
+    );
+
+    return AuthenticatedSessionDto.fromJson(
+      Map<String, dynamic>.from(json as Map),
+    );
+  }
+
   Future<void> resendOtp(String userAccountId) async {
     await apiClient.post(
       'auth/otp/resend',

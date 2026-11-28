@@ -33,4 +33,7 @@ abstract interface class AuthRepository {
   });
 
   Future<bool> isEmailAvailable(String email);
+
+  /// Signs in the account of the Google ID token, creating it the first time.
+  Future<AuthenticatedSession> signInWithGoogle(String idToken);
 }
