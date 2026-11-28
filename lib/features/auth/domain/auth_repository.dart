@@ -24,4 +24,13 @@ abstract interface class AuthRepository {
   });
 
   Future<void> resendOtp(String userAccountId);
+
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  });
+
+  Future<bool> isEmailAvailable(String email);
 }
