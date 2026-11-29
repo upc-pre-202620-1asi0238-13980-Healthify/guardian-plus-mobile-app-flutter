@@ -1,6 +1,7 @@
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account.dart';
 
 abstract interface class AuthRepository {
   Future<RegisteredUserAccount> register({
@@ -36,4 +37,7 @@ abstract interface class AuthRepository {
 
   /// Signs in the account of the Google ID token, creating it the first time.
   Future<AuthenticatedSession> signInWithGoogle(String idToken);
+
+  /// The account the session token belongs to.
+  Future<UserAccount> getCurrentUserAccount();
 }
