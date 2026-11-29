@@ -14,7 +14,10 @@ void main() {
 
   RegisterViewmodel createViewModel() {
     return RegisterViewmodel(
-      registerUseCase: RegisterUseCase(repository: repository),
+      registerUseCase: RegisterUseCase(
+        repository: repository,
+        signUpNameRepository: FakeSignUpNameRepository(),
+      ),
       getEmailAvailability: GetEmailAvailabilityUseCase(repository: repository),
       signInWithGoogleUseCase: SignInWithGoogleUseCase(
         googleIdTokenProvider: googleIdTokenProvider,

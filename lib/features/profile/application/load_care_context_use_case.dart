@@ -1,6 +1,7 @@
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
 import 'package:guardian_plus_app/features/profile/domain/profile_repository.dart';
 
@@ -8,11 +9,13 @@ class LoadCareContextUseCase {
   final SessionRepository sessionRepository;
   final ProfileRepository profileRepository;
   final CareContextStore careContextStore;
+  final SignUpNameRepository signUpNameRepository;
 
   const LoadCareContextUseCase({
     required this.sessionRepository,
     required this.profileRepository,
     required this.careContextStore,
+    required this.signUpNameRepository,
   });
 
   Future<CareContextLoad> execute() async {
@@ -44,11 +47,19 @@ class LoadCareContextUseCase {
             relationship.careRecipientProfileId,
           );
 
+    if (userProfile != null) {
+      // The profile has the name now; the one typed at sign-up is no longer needed
+      signUpNameRepository.remove(userAccountId);
+    }
+
     if (userProfile == null || careRecipient == null) {
       return CareContextOnboardingRequired(
         userAccountId: userAccountId,
         needsUserProfile: userProfile == null,
         needsCareRecipient: careRecipient == null,
+        suggestedFullName: userProfile == null
+            ? signUpNameRepository.findFullName(userAccountId)
+            : null,
       );
     }
 
