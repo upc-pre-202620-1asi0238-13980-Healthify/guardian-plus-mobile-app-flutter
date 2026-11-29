@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/local/shared_preferences_sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
 import 'package:guardian_plus_app/features/profile/application/load_care_context_use_case.dart';
@@ -22,6 +24,10 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async => RegisteredUserAccount(id: _userAccountId, email: email);
+
+  @override
+  Future<UserAccount> getCurrentUserAccount() async =>
+      const UserAccount(id: _userAccountId, email: 'ana@example.com');
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -71,6 +77,9 @@ void main() {
     );
     loadCareContext = LoadCareContextUseCase(
       sessionRepository: _FakeSessionRepository(),
+      getCurrentUserAccount: GetCurrentUserAccountUseCase(
+        repository: _FakeAuthRepository(),
+      ),
       profileRepository: profileRepository,
       careContextStore: CareContextStore(),
       signUpNameRepository: signUpNameRepository,
