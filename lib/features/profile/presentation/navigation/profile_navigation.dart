@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/presentation/logout_dialog.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/wearable_details_page.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/wearable_details_view_model.dart';
@@ -55,6 +56,7 @@ class _ProfileEntryState extends State<_ProfileEntry> {
     final care = _store.require();
     final viewModel = PersonalDataViewModel(
       repository: getIt<ProfileRepository>(),
+      getCurrentUserAccount: getIt<GetCurrentUserAccountUseCase>(),
       userId: care.userAccountId,
     );
     return Navigator.push<void>(
