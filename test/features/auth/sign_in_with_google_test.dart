@@ -4,7 +4,6 @@ import 'package:guardian_plus_app/features/auth/application/login_use_case.dart'
 import 'package:guardian_plus_app/features/auth/application/sign_in_with_google_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
 import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
-import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 
 import 'fakes.dart';
@@ -14,18 +13,6 @@ final _session = AuthenticatedSession(
   accessToken: 'access-token',
   expiresAt: DateTime.utc(2030),
 );
-
-class _FakeGoogleIdTokenProvider implements GoogleIdTokenProvider {
-  Object? error;
-
-  @override
-  Future<String> requestIdToken() async {
-    if (error != null) {
-      throw error!;
-    }
-    return 'google-id-token';
-  }
-}
 
 class _FakeAuthRepository extends FakeAuthRepository {
   String? receivedIdToken;
@@ -41,29 +28,16 @@ class _FakeAuthRepository extends FakeAuthRepository {
   }
 }
 
-class _FakeSessionRepository implements SessionRepository {
-  AuthenticatedSession? saved;
-
-  @override
-  AuthenticatedSession? currentSession() => saved;
-
-  @override
-  void save(AuthenticatedSession session) => saved = session;
-
-  @override
-  void clear() => saved = null;
-}
-
 void main() {
-  late _FakeGoogleIdTokenProvider googleIdTokenProvider;
+  late FakeGoogleIdTokenProvider googleIdTokenProvider;
   late _FakeAuthRepository repository;
-  late _FakeSessionRepository sessionRepository;
+  late FakeSessionRepository sessionRepository;
   late SignInWithGoogleUseCase useCase;
 
   setUp(() {
-    googleIdTokenProvider = _FakeGoogleIdTokenProvider();
+    googleIdTokenProvider = FakeGoogleIdTokenProvider();
     repository = _FakeAuthRepository();
-    sessionRepository = _FakeSessionRepository();
+    sessionRepository = FakeSessionRepository();
     useCase = SignInWithGoogleUseCase(
       googleIdTokenProvider: googleIdTokenProvider,
       repository: repository,
