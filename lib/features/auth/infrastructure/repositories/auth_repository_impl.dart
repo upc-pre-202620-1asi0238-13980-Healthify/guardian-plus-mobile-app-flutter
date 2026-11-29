@@ -3,6 +3,7 @@ import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_dtos.dart';
 
@@ -99,6 +100,13 @@ class AuthRepositoryImpl implements AuthRepository {
     final dto = await api.getEmailAvailability(email);
 
     return dto.available;
+  }
+
+  @override
+  Future<UserAccount> getCurrentUserAccount() async {
+    final dto = await api.getCurrentUserAccount();
+
+    return UserAccount(id: dto.id, email: dto.email);
   }
 
   AuthenticatedSession _toSession(AuthenticatedSessionDto dto) {

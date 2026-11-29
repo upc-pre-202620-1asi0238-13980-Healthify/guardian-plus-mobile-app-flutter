@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/profile/application/complete_onboarding_use_case.dart';
@@ -23,6 +24,7 @@ void setupProfile(GetIt getIt) {
   getIt.registerLazySingleton<LoadCareContextUseCase>(
     () => LoadCareContextUseCase(
       sessionRepository: getIt<SessionRepository>(),
+      getCurrentUserAccount: getIt<GetCurrentUserAccountUseCase>(),
       profileRepository: getIt<ProfileRepository>(),
       careContextStore: getIt<CareContextStore>(),
       signUpNameRepository: getIt<SignUpNameRepository>(),

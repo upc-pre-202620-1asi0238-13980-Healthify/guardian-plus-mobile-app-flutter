@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/profile/domain/profile_repository.dart';
 import 'package:guardian_plus_app/features/profile/domain/user_profile.dart';
 
@@ -17,17 +18,26 @@ class PersonalDataViewModel extends ChangeNotifier {
   }
 
   final ProfileRepository repository;
+  final GetCurrentUserAccountUseCase getCurrentUserAccount;
   final String userId;
 
-  PersonalDataViewModel({required this.repository, required this.userId});
+  PersonalDataViewModel({
+    required this.repository,
+    required this.getCurrentUserAccount,
+    required this.userId,
+  });
 
   UserProfile? _profile;
+  String? _email;
   bool _isLoading = false;
   bool _isSaving = false;
   String? _errorMessage;
   String? _successMessage;
 
   UserProfile? get profile => _profile;
+
+  /// The account's email (IAM), shown but not editable here; null until it loads or if it fails.
+  String? get email => _email;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
   String? get errorMessage => _errorMessage;
@@ -38,8 +48,11 @@ class PersonalDataViewModel extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
 
+    final email = _loadEmail();
+
     try {
       _profile = await repository.findUserProfile(userId);
+      _email = await email;
     } catch (_) {
       _errorMessage = 'No se pudo cargar tu información personal.';
     } finally {
@@ -101,6 +114,15 @@ class PersonalDataViewModel extends ChangeNotifier {
     } finally {
       _isSaving = false;
       notifyListeners();
+    }
+  }
+
+  // The email is a detail of the page, so failing to get it does not fail the profile
+  Future<String?> _loadEmail() async {
+    try {
+      return (await getCurrentUserAccount.execute()).email;
+    } catch (_) {
+      return null;
     }
   }
 

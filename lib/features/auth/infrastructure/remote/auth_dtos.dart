@@ -73,3 +73,18 @@ class EmailAvailabilityDto {
     );
   }
 }
+
+// UserAccountResource
+class UserAccountDto {
+  final String id;
+  final String email;
+
+  const UserAccountDto({required this.id, required this.email});
+
+  factory UserAccountDto.fromJson(Map<String, dynamic> json) {
+    return UserAccountDto(
+      id: json['id'] as String,
+      email: json['email'] as String,
+    );
+  }
+}

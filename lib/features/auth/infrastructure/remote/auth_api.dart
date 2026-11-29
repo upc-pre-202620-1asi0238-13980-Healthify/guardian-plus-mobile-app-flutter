@@ -118,4 +118,11 @@ class AuthApi {
       Map<String, dynamic>.from(json as Map),
     );
   }
+
+  /// Needs the session token: the platform answers with the account it belongs to.
+  Future<UserAccountDto> getCurrentUserAccount() async {
+    final json = await apiClient.get('user-accounts/me');
+
+    return UserAccountDto.fromJson(Map<String, dynamic>.from(json as Map));
+  }
 }

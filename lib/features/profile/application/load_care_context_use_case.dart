@@ -1,5 +1,6 @@
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
@@ -7,12 +8,14 @@ import 'package:guardian_plus_app/features/profile/domain/profile_repository.dar
 
 class LoadCareContextUseCase {
   final SessionRepository sessionRepository;
+  final GetCurrentUserAccountUseCase getCurrentUserAccount;
   final ProfileRepository profileRepository;
   final CareContextStore careContextStore;
   final SignUpNameRepository signUpNameRepository;
 
   const LoadCareContextUseCase({
     required this.sessionRepository,
+    required this.getCurrentUserAccount,
     required this.profileRepository,
     required this.careContextStore,
     required this.signUpNameRepository,
@@ -25,7 +28,8 @@ class LoadCareContextUseCase {
       throw StateError('No hay una sesión autenticada activa.');
     }
 
-    final userAccountId = session.userAccountId;
+    // The platform says whose the token is; an invalid one ends the session
+    final userAccountId = (await getCurrentUserAccount.execute()).id;
 
     final userProfile = await profileRepository.findUserProfile(userAccountId);
 

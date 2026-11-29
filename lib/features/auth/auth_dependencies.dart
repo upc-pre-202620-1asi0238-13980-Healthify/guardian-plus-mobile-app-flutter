@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/login_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/logout_use_case.dart';
@@ -77,6 +78,10 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
 
   getIt.registerLazySingleton<ResendEmailVerificationUseCase>(
     () => ResendEmailVerificationUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<GetCurrentUserAccountUseCase>(
+    () => GetCurrentUserAccountUseCase(repository: getIt<AuthRepository>()),
   );
 
   getIt.registerLazySingleton<GetEmailAvailabilityUseCase>(

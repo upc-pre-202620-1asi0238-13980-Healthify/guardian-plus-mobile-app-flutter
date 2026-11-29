@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account.dart';
 
 class FakeAuthRepository implements AuthRepository {
   bool emailAvailable = true;
@@ -85,6 +86,19 @@ class FakeAuthRepository implements AuthRepository {
         accessToken: 'token',
         expiresAt: DateTime.utc(2100),
       );
+
+  UserAccount currentUserAccount = const UserAccount(
+    id: 'account-1',
+    email: 'maria@correo.com',
+  );
+
+  ApiException? currentAccountFailure;
+
+  @override
+  Future<UserAccount> getCurrentUserAccount() async {
+    if (currentAccountFailure != null) throw currentAccountFailure!;
+    return currentUserAccount;
+  }
 }
 
 class FakeGoogleIdTokenProvider implements GoogleIdTokenProvider {

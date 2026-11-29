@@ -24,6 +24,7 @@ class _PersonalDataPageState extends State<PersonalDataPage> {
   late final TextEditingController _firstNameController;
   late final TextEditingController _lastNameController;
   late final TextEditingController _phoneController;
+  late final TextEditingController _emailController;
 
   bool _controllersInitialized = false;
 
@@ -34,6 +35,7 @@ class _PersonalDataPageState extends State<PersonalDataPage> {
     _firstNameController = TextEditingController();
     _lastNameController = TextEditingController();
     _phoneController = TextEditingController();
+    _emailController = TextEditingController();
 
     widget.viewModel.addListener(_handleViewModelChange);
     widget.viewModel.load();
@@ -50,6 +52,8 @@ class _PersonalDataPageState extends State<PersonalDataPage> {
       _controllersInitialized = true;
     }
 
+    _emailController.text = widget.viewModel.email ?? '';
+
     if (mounted) {
       setState(() {});
     }
@@ -63,6 +67,7 @@ class _PersonalDataPageState extends State<PersonalDataPage> {
     _firstNameController.dispose();
     _lastNameController.dispose();
     _phoneController.dispose();
+    _emailController.dispose();
 
     super.dispose();
   }
@@ -125,11 +130,24 @@ class _PersonalDataPageState extends State<PersonalDataPage> {
                   ProfileSectionTitle(title: l10n.profileContactSection),
 
                   ProfileCard(
-                    child: _ProfileTextField(
-                      controller: _phoneController,
-                      label: l10n.profilePhone,
-                      keyboardType: TextInputType.phone,
-                      icon: Icons.phone_outlined,
+                    child: Column(
+                      children: [
+                        if (state.email != null) ...[
+                          _ProfileTextField(
+                            controller: _emailController,
+                            label: l10n.authEmail,
+                            icon: Icons.email_outlined,
+                            readOnly: true,
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        _ProfileTextField(
+                          controller: _phoneController,
+                          label: l10n.profilePhone,
+                          keyboardType: TextInputType.phone,
+                          icon: Icons.phone_outlined,
+                        ),
+                      ],
                     ),
                   ),
 
@@ -177,12 +195,14 @@ class _ProfileTextField extends StatelessWidget {
   final String label;
   final IconData icon;
   final TextInputType? keyboardType;
+  final bool readOnly;
 
   const _ProfileTextField({
     required this.controller,
     required this.label,
     required this.icon,
     this.keyboardType,
+    this.readOnly = false,
   });
 
   @override
@@ -190,6 +210,7 @@ class _ProfileTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
+      readOnly: readOnly,
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
