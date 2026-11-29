@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/care_routine_policies.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/sleep_classification.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/sleep_cycle_record.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_banner.dart';
@@ -11,9 +12,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_view_model.dart';
-
-// Continuity from which a night reads as restful, matching the platform's "few interruptions"
-const _goodContinuity = 80;
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class SleepPage extends StatefulWidget {
   final SleepViewModel viewModel;
@@ -39,25 +38,23 @@ class _SleepPageState extends State<SleepPage> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, child) {
+        final l10n = context.l10n;
         final state = _viewModel.state;
         final lastNight = state.lastNight;
         return Scaffold(
           appBar: RoutineTopBar(
-            title: 'Sueño',
-            subtitle: 'Descanso nocturno',
+            title: l10n.routineSleepTitle,
+            subtitle: l10n.sleepSubtitle,
             onBackPressed: () => Navigator.pop(context),
             action: lastNight != null ? _ClassificationBadge(classification: lastNight.classification) : null,
           ),
           body: switch (state) {
             SleepState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
-            SleepState(isLoaded: false) => RoutineErrorState(
-              message: state.errorMessage ?? '',
-              onRetry: _viewModel.load,
-            ),
-            _ when lastNight == null => const RoutineEmptyState(
+            SleepState(isLoaded: false) => RoutineErrorState(message: state.errorMessage, onRetry: _viewModel.load),
+            _ when lastNight == null => RoutineEmptyState(
               icon: Icons.bedtime_outlined,
-              title: 'Sin registros de sueño',
-              message: 'La pulsera registrará la primera noche completa de sueño.',
+              title: l10n.routinesSleepNone,
+              message: l10n.sleepEmptyMessage,
             ),
             _ => _SleepList(state: state, lastNight: lastNight),
           },
@@ -75,6 +72,9 @@ class _SleepList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The platform classifies the night; the app only words it
+    final fragmented = lastNight.classification == SleepClassification.fragmented;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
@@ -86,40 +86,41 @@ class _SleepList extends StatelessWidget {
             children: [
               Expanded(
                 child: _MetricCard(
-                  label: 'Continuidad',
+                  label: l10n.sleepContinuity,
                   value: '${lastNight.continuityScore}%',
-                  detail: lastNight.continuityScore >= _goodContinuity ? 'Sueño continuo' : 'Con interrupciones',
+                  detail: fragmented ? l10n.sleepWithInterruptions : l10n.sleepContinuous,
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: _MetricCard(
-                  label: 'Despertares',
+                  label: l10n.sleepAwakenings,
                   value: '${lastNight.interruptionCount}',
-                  detail: 'Durante la noche',
+                  detail: l10n.sleepDuringTheNight,
                 ),
               ),
             ],
           ),
         ),
-        if (lastNight.classification == SleepClassification.fragmented) ...[
+        if (fragmented) ...[
           const SizedBox(height: 10),
-          const RoutineBanner(
+          RoutineBanner(
             icon: Icons.bedtime_outlined,
-            title: 'Sueño fragmentado detectado',
-            message: 'Se registraron más de 4 interrupciones. Observa si este patrón continúa.',
+            title: l10n.sleepFragmentedTitle,
+            // The night's own count, next to the platform's rule that made it fragmented
+            message: l10n.sleepFragmentedMessage(
+              lastNight.interruptionCount,
+              CareRoutinePolicies.fragmentedSleepInterruptions,
+            ),
             tone: RoutineTone.orange,
           ),
         ],
         const SizedBox(height: 10),
-        const RoutineSectionTitle(text: 'Últimos 7 días'),
+        RoutineSectionTitle(text: l10n.routineLastSevenDays),
         const SizedBox(height: 10),
         _SleepHistoryCard(nights: state.nights),
         const SizedBox(height: 10),
-        const RoutineInfoLine(
-          icon: Icons.watch_outlined,
-          text: 'Datos estimados a partir de micromovimientos y frecuencia cardíaca.',
-        ),
+        RoutineInfoLine(icon: Icons.watch_outlined, text: l10n.sleepDataSource),
       ],
     );
   }
@@ -134,12 +135,13 @@ class _LastNightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final range = '${formatClockTime(night.startTime)}–${formatClockTime(night.endTime)}';
     final label = isSameDay(night.endTime, now)
-        ? 'ANOCHE · $range'
-        : '${formatDayAndMonth(night.endTime).toUpperCase()} · $range';
+        ? l10n.sleepLastNightLabel(range)
+        : '${formatDayAndMonth(l10n, night.endTime).toUpperCase()} · $range';
 
     return RoutineCard(
       children: [
@@ -163,7 +165,7 @@ class _LastNightCard extends StatelessWidget {
                   formatSleepDuration(night.durationMinutes),
                   style: routineMetricStyle.copyWith(color: colors.onSurface),
                 ),
-                Text('Tiempo total de sueño', style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                Text(l10n.sleepTotalTime, style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
               ],
             ),
           ],
@@ -214,7 +216,10 @@ class _SleepHistoryCard extends StatelessWidget {
               children: [
                 SizedBox(
                   width: 40,
-                  child: Text(formatShortWeekday(night.endTime), style: text.titleSmall?.copyWith(color: colors.onSurface)),
+                  child: Text(
+                    formatShortWeekday(context.l10n, night.endTime),
+                    style: text.titleSmall?.copyWith(color: colors.onSurface),
+                  ),
                 ),
                 SizedBox(
                   width: 84,
@@ -248,8 +253,8 @@ class _ClassificationBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (classification == SleepClassification.fragmented) {
-      return const RoutineBadge(text: 'Fragmentado', tone: RoutineTone.orange);
+      return RoutineBadge(text: context.l10n.routineSleepFragmented, tone: RoutineTone.orange);
     }
-    return const RoutineBadge(text: 'Regular');
+    return RoutineBadge(text: context.l10n.routineSleepRegular);
   }
 }

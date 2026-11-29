@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_sleep_cycle_records_use_case.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_state.dart';
 
 /// "Sueño": last night in detail and the nights of the past week.
@@ -34,10 +34,7 @@ class SleepViewModel extends ChangeNotifier {
       );
       _emit(_state.copyWith(isLoading: false, isLoaded: true, nights: nights, now: now));
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar el sueño'),
-      ));
+      _emit(_state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadSleep)));
     }
   }
 
