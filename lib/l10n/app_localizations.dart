@@ -2707,6 +2707,1524 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t add the contact'**
   String get errorAddContact;
+
+  /// No description provided for @routineNoticeDoseConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose recorded as taken'**
+  String get routineNoticeDoseConfirmed;
+
+  /// No description provided for @routineNoticeDoseReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed dose reviewed'**
+  String get routineNoticeDoseReviewed;
+
+  /// No description provided for @routineNoticeDoseScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder scheduled for {time}'**
+  String routineNoticeDoseScheduled(String time);
+
+  /// No description provided for @routineNoticeAppointmentScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment scheduled'**
+  String get routineNoticeAppointmentScheduled;
+
+  /// No description provided for @routineNoticeAppointmentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment cancelled and its reminders removed'**
+  String get routineNoticeAppointmentCancelled;
+
+  /// No description provided for @routineNoticeActivityAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity added to today\'s plan'**
+  String get routineNoticeActivityAdded;
+
+  /// No description provided for @routineNoticeActivityCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity completed. Adherence updated'**
+  String get routineNoticeActivityCompleted;
+
+  /// No description provided for @routineNoticeMedicationRestocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Stock updated: 1 unit added} other{Stock updated: {count} units added}}'**
+  String routineNoticeMedicationRestocked(int count);
+
+  /// No description provided for @routineErrorLoadRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the routines'**
+  String get routineErrorLoadRoutines;
+
+  /// No description provided for @routineErrorLoadMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the medication'**
+  String get routineErrorLoadMedication;
+
+  /// No description provided for @routineErrorUpdateDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the dose'**
+  String get routineErrorUpdateDose;
+
+  /// No description provided for @routineErrorScheduleDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t schedule the dose'**
+  String get routineErrorScheduleDose;
+
+  /// No description provided for @routineErrorLoadAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the appointments'**
+  String get routineErrorLoadAppointments;
+
+  /// No description provided for @routineErrorScheduleAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t schedule the appointment'**
+  String get routineErrorScheduleAppointment;
+
+  /// No description provided for @routineErrorCancelAppointment.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t cancel the appointment'**
+  String get routineErrorCancelAppointment;
+
+  /// No description provided for @routineErrorLoadActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the activity'**
+  String get routineErrorLoadActivity;
+
+  /// No description provided for @routineErrorAddActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the activity'**
+  String get routineErrorAddActivity;
+
+  /// No description provided for @routineErrorCompleteActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t record the activity'**
+  String get routineErrorCompleteActivity;
+
+  /// No description provided for @routineErrorLoadHydration.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the hydration plan'**
+  String get routineErrorLoadHydration;
+
+  /// No description provided for @routineErrorSaveHydration.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the hydration plan'**
+  String get routineErrorSaveHydration;
+
+  /// No description provided for @routineErrorLoadSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the sleep records'**
+  String get routineErrorLoadSleep;
+
+  /// No description provided for @routineErrorLoadInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the inactivity monitor'**
+  String get routineErrorLoadInactivity;
+
+  /// No description provided for @routineErrorSaveInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the inactivity settings'**
+  String get routineErrorSaveInactivity;
+
+  /// No description provided for @routineErrorLoadStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the stock'**
+  String get routineErrorLoadStock;
+
+  /// No description provided for @routineErrorRestockMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add the package'**
+  String get routineErrorRestockMedication;
+
+  /// No description provided for @routineMedicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get routineMedicationTitle;
+
+  /// No description provided for @routineAppointmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical appointments'**
+  String get routineAppointmentsTitle;
+
+  /// No description provided for @routineActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light activity'**
+  String get routineActivityTitle;
+
+  /// No description provided for @routineHydrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hydration'**
+  String get routineHydrationTitle;
+
+  /// No description provided for @routineSleepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get routineSleepTitle;
+
+  /// No description provided for @routineInactivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactivity'**
+  String get routineInactivityTitle;
+
+  /// No description provided for @routineStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication stock'**
+  String get routineStockTitle;
+
+  /// No description provided for @routineMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String routineMinutes(int minutes);
+
+  /// No description provided for @routineTimeUntilNow.
+  ///
+  /// In en, this message translates to:
+  /// **'NOW'**
+  String get routineTimeUntilNow;
+
+  /// No description provided for @routineTimeUntilMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'IN {minutes} MIN'**
+  String routineTimeUntilMinutes(int minutes);
+
+  /// No description provided for @routineTimeUntilHours.
+  ///
+  /// In en, this message translates to:
+  /// **'IN {hours} H'**
+  String routineTimeUntilHours(int hours);
+
+  /// No description provided for @routineTimeUntilHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'IN {hours} H {minutes} MIN'**
+  String routineTimeUntilHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @routineToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get routineToday;
+
+  /// No description provided for @routineTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get routineTomorrow;
+
+  /// No description provided for @routineTimeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get routineTimeNow;
+
+  /// No description provided for @routineTimeSecondsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s ago'**
+  String routineTimeSecondsAgo(int seconds);
+
+  /// No description provided for @routineTimeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min ago'**
+  String routineTimeMinutesAgo(int minutes);
+
+  /// No description provided for @routineTimeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h ago'**
+  String routineTimeHoursAgo(int hours);
+
+  /// No description provided for @routineTimeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d ago'**
+  String routineTimeDaysAgo(int days);
+
+  /// No description provided for @routineLeadTimeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No advance notice'**
+  String get routineLeadTimeNone;
+
+  /// No description provided for @routineLeadTimeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Notice 1 day before} other{Notice {days} days before}}'**
+  String routineLeadTimeDays(int days);
+
+  /// No description provided for @routineLeadTimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Notice 1 hour before} other{Notice {hours} hours before}}'**
+  String routineLeadTimeHours(int hours);
+
+  /// No description provided for @routineLeadTimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice {minutes} min before'**
+  String routineLeadTimeMinutes(int minutes);
+
+  /// No description provided for @routineHydrationEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{Every hour} other{Every {hours} hours}}'**
+  String routineHydrationEveryHours(int hours);
+
+  /// No description provided for @routineAdherenceGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good progress'**
+  String get routineAdherenceGood;
+
+  /// No description provided for @routineAdherenceFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get routineAdherenceFair;
+
+  /// No description provided for @routineAdherenceNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get routineAdherenceNeedsAttention;
+
+  /// No description provided for @routinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines'**
+  String get routinesTitle;
+
+  /// No description provided for @routinesWellbeingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s wellbeing'**
+  String routinesWellbeingOf(String name);
+
+  /// No description provided for @routinesWristbandSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Wristband synced · {elapsed}'**
+  String routinesWristbandSynced(String elapsed);
+
+  /// No description provided for @routinesNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get routinesNext;
+
+  /// No description provided for @routinesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All routines'**
+  String get routinesAll;
+
+  /// No description provided for @routinesTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY · {date}'**
+  String routinesTodayLabel(String date);
+
+  /// No description provided for @routinesTodayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No routines for today'**
+  String get routinesTodayEmpty;
+
+  /// No description provided for @routinesTodayDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s routines completed'**
+  String get routinesTodayDone;
+
+  /// No description provided for @routinesTodayInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day is underway'**
+  String get routinesTodayInProgress;
+
+  /// No description provided for @routinesCompletedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} routines completed'**
+  String routinesCompletedOfTotal(int completed, int total);
+
+  /// No description provided for @routinesCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} completed'**
+  String routinesCompletedCount(int count);
+
+  /// No description provided for @routinesMissedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} missed'**
+  String routinesMissedCount(int count);
+
+  /// No description provided for @routinesPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String routinesPendingCount(int count);
+
+  /// No description provided for @routinesMedicationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses today'**
+  String get routinesMedicationNone;
+
+  /// No description provided for @routinesMedicationDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dose today} other{{count} doses today}}'**
+  String routinesMedicationDoses(int count);
+
+  /// No description provided for @routinesAppointmentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get routinesAppointmentsNone;
+
+  /// No description provided for @routinesAppointmentsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {day}, {time}'**
+  String routinesAppointmentsNext(String day, String time);
+
+  /// No description provided for @routineActivityNoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities today'**
+  String get routineActivityNoneToday;
+
+  /// No description provided for @routineActivityCompletedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} completed'**
+  String routineActivityCompletedOfTotal(int completed, int total);
+
+  /// No description provided for @routinesHydrationNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up'**
+  String get routinesHydrationNotConfigured;
+
+  /// No description provided for @routinesHydrationActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get routinesHydrationActive;
+
+  /// No description provided for @routinesHydrationPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get routinesHydrationPaused;
+
+  /// No description provided for @routinesSleepNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep records'**
+  String get routinesSleepNone;
+
+  /// No description provided for @routinesSleepLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} last night'**
+  String routinesSleepLastNight(String duration);
+
+  /// No description provided for @routinesSleepOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} on {date}'**
+  String routinesSleepOnDate(String duration, String date);
+
+  /// No description provided for @routineSleepFragmented.
+  ///
+  /// In en, this message translates to:
+  /// **'Fragmented'**
+  String get routineSleepFragmented;
+
+  /// No description provided for @routineSleepRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get routineSleepRegular;
+
+  /// No description provided for @routineInactivityNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No wristband data'**
+  String get routineInactivityNoData;
+
+  /// No description provided for @routinesInactivitySince.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement since {time}'**
+  String routinesInactivitySince(String time);
+
+  /// No description provided for @routinesInactivityWatchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Daytime watch on'**
+  String get routinesInactivityWatchOn;
+
+  /// No description provided for @routinesInactivityWatchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch off'**
+  String get routinesInactivityWatchOff;
+
+  /// No description provided for @routineStockNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No medications registered'**
+  String get routineStockNone;
+
+  /// No description provided for @routinesStockDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{name} for 1 day} other{{name} for {count} days}}'**
+  String routinesStockDays(String name, int count);
+
+  /// No description provided for @routinesStockRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock'**
+  String get routinesStockRestock;
+
+  /// No description provided for @medicationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment and adherence'**
+  String get medicationSubtitle;
+
+  /// No description provided for @medicationNewDose.
+  ///
+  /// In en, this message translates to:
+  /// **'New dose'**
+  String get medicationNewDose;
+
+  /// No description provided for @medicationMissDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark {name} as missed?'**
+  String medicationMissDialogTitle(String name);
+
+  /// No description provided for @medicationMissDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it if you already checked that {name} did not take this dose. It will not be deducted from the stock.'**
+  String medicationMissDialogMessage(String name);
+
+  /// No description provided for @medicationMissDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as missed'**
+  String get medicationMissDialogConfirm;
+
+  /// No description provided for @medicationToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get medicationToday;
+
+  /// No description provided for @medicationTakenOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{taken} of {total} taken'**
+  String medicationTakenOfTotal(int taken, int total);
+
+  /// No description provided for @medicationEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses for today'**
+  String get medicationEmptyTitle;
+
+  /// No description provided for @medicationEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a medication so the wristband reminds at the time of each dose.'**
+  String get medicationEmptyMessage;
+
+  /// No description provided for @medicationUnconfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending dose: {name}'**
+  String medicationUnconfirmedTitle(String name);
+
+  /// No description provided for @medicationUnconfirmedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{Not confirmed within 1 minute. A second alert was sent to the wristband.} other{Not confirmed within {minutes} minutes. A second alert was sent to the wristband.}}'**
+  String medicationUnconfirmedMessage(int minutes);
+
+  /// No description provided for @medicationReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get medicationReview;
+
+  /// No description provided for @medicationWeeklyAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly adherence'**
+  String get medicationWeeklyAdherence;
+
+  /// No description provided for @medicationTimeFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {name}'**
+  String medicationTimeFor(String name);
+
+  /// No description provided for @medicationNextDoseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next dose in {duration}'**
+  String medicationNextDoseIn(String duration);
+
+  /// No description provided for @medicationWaitingConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {name} to confirm the dose on the wristband.'**
+  String medicationWaitingConfirmation(String name);
+
+  /// No description provided for @medicationWristbandWillNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'The wristband will remind at the time of the dose.'**
+  String get medicationWristbandWillNotify;
+
+  /// No description provided for @medicationStatusTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get medicationStatusTaken;
+
+  /// No description provided for @medicationStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get medicationStatusMissed;
+
+  /// No description provided for @medicationStatusReissued.
+  ///
+  /// In en, this message translates to:
+  /// **'Resent'**
+  String get medicationStatusReissued;
+
+  /// No description provided for @routineStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get routineStatusPending;
+
+  /// No description provided for @routineStatusNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get routineStatusNext;
+
+  /// No description provided for @routineStatusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get routineStatusScheduled;
+
+  /// No description provided for @medicationConfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed · {time}'**
+  String medicationConfirmedAt(String time);
+
+  /// No description provided for @medicationConfirmDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm dose'**
+  String get medicationConfirmDose;
+
+  /// No description provided for @routineAdherenceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Adherence can\'t be calculated right now.'**
+  String get routineAdherenceUnavailable;
+
+  /// No description provided for @medicationAdherenceNoDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'No doses reminded in the last 7 days.'**
+  String get medicationAdherenceNoDoses;
+
+  /// No description provided for @medicationAdherenceConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{confirmed} of {due} doses confirmed'**
+  String medicationAdherenceConfirmed(int confirmed, int due);
+
+  /// No description provided for @medicationFormSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a medication'**
+  String get medicationFormSubtitle;
+
+  /// No description provided for @medicationFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save reminder'**
+  String get medicationFormSave;
+
+  /// No description provided for @medicationFormMedicationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication'**
+  String get medicationFormMedicationSection;
+
+  /// No description provided for @medicationFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get medicationFormName;
+
+  /// No description provided for @medicationFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Losartan'**
+  String get medicationFormNameHint;
+
+  /// No description provided for @medicationFormNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the medication name'**
+  String get medicationFormNameError;
+
+  /// No description provided for @medicationFormDosage.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose'**
+  String get medicationFormDosage;
+
+  /// No description provided for @medicationFormDosageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 50 mg'**
+  String get medicationFormDosageHint;
+
+  /// No description provided for @medicationFormFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get medicationFormFrequency;
+
+  /// No description provided for @medicationFormFrequencyDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get medicationFormFrequencyDaily;
+
+  /// No description provided for @medicationFormFrequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific days'**
+  String get medicationFormFrequencyWeekly;
+
+  /// No description provided for @medicationFormFrequencyOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Only once'**
+  String get medicationFormFrequencyOnce;
+
+  /// No description provided for @medicationFormDaysError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day'**
+  String get medicationFormDaysError;
+
+  /// No description provided for @medicationFormScheduleSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get medicationFormScheduleSection;
+
+  /// No description provided for @medicationFormTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Dose time'**
+  String get medicationFormTime;
+
+  /// No description provided for @medicationFormInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get medicationFormInstructions;
+
+  /// No description provided for @medicationFormInstructionAfterLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'After lunch'**
+  String get medicationFormInstructionAfterLunch;
+
+  /// No description provided for @medicationFormInstructionBeforeMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Before meals'**
+  String get medicationFormInstructionBeforeMeals;
+
+  /// No description provided for @medicationFormInstructionWithFood.
+  ///
+  /// In en, this message translates to:
+  /// **'With food'**
+  String get medicationFormInstructionWithFood;
+
+  /// No description provided for @medicationFormInstructionFasting.
+  ///
+  /// In en, this message translates to:
+  /// **'On an empty stomach'**
+  String get medicationFormInstructionFasting;
+
+  /// No description provided for @medicationFormInstructionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No instructions'**
+  String get medicationFormInstructionNone;
+
+  /// No description provided for @medicationFormWristbandSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Wristband notice'**
+  String get medicationFormWristbandSection;
+
+  /// No description provided for @medicationFormReissueInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'If it is not confirmed within {minutes} min, the notice repeats and you get a notification.'**
+  String medicationFormReissueInfo(int minutes);
+
+  /// No description provided for @activitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility and active breaks'**
+  String get activitySubtitle;
+
+  /// No description provided for @activityNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New activity'**
+  String get activityNew;
+
+  /// No description provided for @activityTodayPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s plan'**
+  String get activityTodayPlan;
+
+  /// No description provided for @activityEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an active break so the wristband reminds it.'**
+  String get activityEmptyMessage;
+
+  /// No description provided for @activityWeeklySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Light activity adherence'**
+  String get activityWeeklySection;
+
+  /// No description provided for @activityTodayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY\'S PROGRESS'**
+  String get activityTodayProgress;
+
+  /// No description provided for @activityWristbandWillNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'The wristband will notify at the start of each block.'**
+  String get activityWristbandWillNotify;
+
+  /// No description provided for @activityDailyAdherence.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily adherence'**
+  String get activityDailyAdherence;
+
+  /// No description provided for @activityStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get activityStatusDone;
+
+  /// No description provided for @activityStatusMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get activityStatusMissed;
+
+  /// No description provided for @activityConfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed {time}'**
+  String activityConfirmedAt(String time);
+
+  /// No description provided for @activityHapticNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic notice'**
+  String get activityHapticNotice;
+
+  /// No description provided for @activityMarkCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as completed'**
+  String get activityMarkCompleted;
+
+  /// No description provided for @activityMobilitySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility sessions'**
+  String get activityMobilitySessions;
+
+  /// No description provided for @routineLastSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get routineLastSevenDays;
+
+  /// No description provided for @activityWeeklySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed, plural, =1{1 mobility exercise completed · {percentage}% adherence} other{{completed} mobility exercises completed · {percentage}% adherence}}'**
+  String activityWeeklySummary(int completed, int percentage);
+
+  /// No description provided for @activityWeeklyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities reminded in the last 7 days'**
+  String get activityWeeklyNone;
+
+  /// No description provided for @activityFormName.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityFormName;
+
+  /// No description provided for @activityFormNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Gentle walk'**
+  String get activityFormNameHint;
+
+  /// No description provided for @activityFormNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the activity name'**
+  String get activityFormNameError;
+
+  /// No description provided for @activityFormTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice time'**
+  String get activityFormTime;
+
+  /// No description provided for @activityFormTimeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time that hasn\'t passed yet'**
+  String get activityFormTimeError;
+
+  /// No description provided for @activityFormDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get activityFormDuration;
+
+  /// No description provided for @activityFormAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to plan'**
+  String get activityFormAdd;
+
+  /// No description provided for @appointmentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ups and visits'**
+  String get appointmentsSubtitle;
+
+  /// No description provided for @appointmentsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New appointment'**
+  String get appointmentsNew;
+
+  /// No description provided for @appointmentsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a check-up so {name} gets the notice in time.'**
+  String appointmentsEmptyMessage(String name);
+
+  /// No description provided for @appointmentsSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule appointment'**
+  String get appointmentsSchedule;
+
+  /// No description provided for @appointmentsUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get appointmentsUpcoming;
+
+  /// No description provided for @appointmentsStatusScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get appointmentsStatusScheduled;
+
+  /// No description provided for @appointmentsStatusNotified.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice sent'**
+  String get appointmentsStatusNotified;
+
+  /// No description provided for @appointmentsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel appointment'**
+  String get appointmentsCancel;
+
+  /// No description provided for @appointmentFormSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule a medical check-up'**
+  String get appointmentFormSubtitle;
+
+  /// No description provided for @appointmentFormSpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty or reason'**
+  String get appointmentFormSpecialty;
+
+  /// No description provided for @appointmentFormSpecialtyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Cardiology'**
+  String get appointmentFormSpecialtyHint;
+
+  /// No description provided for @appointmentFormSpecialtyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the specialty or reason'**
+  String get appointmentFormSpecialtyError;
+
+  /// No description provided for @appointmentFormDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get appointmentFormDate;
+
+  /// No description provided for @appointmentFormTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get appointmentFormTime;
+
+  /// No description provided for @appointmentFormTimeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future time'**
+  String get appointmentFormTimeError;
+
+  /// No description provided for @appointmentFormLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical center'**
+  String get appointmentFormLocation;
+
+  /// No description provided for @appointmentFormLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. San Gabriel Clinic'**
+  String get appointmentFormLocationHint;
+
+  /// No description provided for @appointmentFormLeadTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get appointmentFormLeadTime;
+
+  /// No description provided for @appointmentFormNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance notice'**
+  String get appointmentFormNoticeTitle;
+
+  /// No description provided for @appointmentFormNoticeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will get the notice on the wristband before the appointment.'**
+  String appointmentFormNoticeMessage(String name);
+
+  /// No description provided for @hydrationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Periodic reminders'**
+  String get hydrationSubtitle;
+
+  /// No description provided for @hydrationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get hydrationSettings;
+
+  /// No description provided for @hydrationRestModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest mode set'**
+  String get hydrationRestModeTitle;
+
+  /// No description provided for @hydrationRestModeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles due during the night will be skipped automatically.'**
+  String get hydrationRestModeMessage;
+
+  /// No description provided for @hydrationStatusNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the plan to start the reminders'**
+  String get hydrationStatusNoPlan;
+
+  /// No description provided for @hydrationStatusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders paused'**
+  String get hydrationStatusPaused;
+
+  /// No description provided for @hydrationStatusNextAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Next reminder at {time}'**
+  String hydrationStatusNextAt(String time);
+
+  /// No description provided for @hydrationStatusNoneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending reminders today'**
+  String get hydrationStatusNoneLeft;
+
+  /// No description provided for @hydrationTodayGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY\'S GOAL'**
+  String get hydrationTodayGoal;
+
+  /// No description provided for @hydrationGlassesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 glass to go} other{{count} glasses to go}}'**
+  String hydrationGlassesLeft(int count);
+
+  /// No description provided for @hydrationGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get hydrationGoalReached;
+
+  /// No description provided for @hydrationOfGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'{goal, plural, =1{of 1 glass} other{of {goal} glasses}}'**
+  String hydrationOfGoal(int goal);
+
+  /// No description provided for @hydrationRemindersActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on'**
+  String get hydrationRemindersActive;
+
+  /// No description provided for @hydrationNotifyEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify every {minutes} min'**
+  String hydrationNotifyEvery(int minutes);
+
+  /// No description provided for @hydrationDailyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily water goal'**
+  String get hydrationDailyGoal;
+
+  /// No description provided for @hydrationGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 glass} other{{count} glasses}}'**
+  String hydrationGlasses(int count);
+
+  /// No description provided for @hydrationInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get hydrationInterval;
+
+  /// No description provided for @hydrationRespectSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Respect sleep hours'**
+  String get hydrationRespectSleep;
+
+  /// No description provided for @hydrationSleepWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'No notices from {start} to {end}'**
+  String hydrationSleepWindow(String start, String end);
+
+  /// No description provided for @hydrationSleepWindowUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No notices during the night'**
+  String get hydrationSleepWindowUnknown;
+
+  /// No description provided for @sleepSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Night rest'**
+  String get sleepSubtitle;
+
+  /// No description provided for @sleepEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The wristband will record the first full night of sleep.'**
+  String get sleepEmptyMessage;
+
+  /// No description provided for @sleepContinuity.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuity'**
+  String get sleepContinuity;
+
+  /// No description provided for @sleepContinuous.
+  ///
+  /// In en, this message translates to:
+  /// **'Continuous sleep'**
+  String get sleepContinuous;
+
+  /// No description provided for @sleepWithInterruptions.
+  ///
+  /// In en, this message translates to:
+  /// **'With interruptions'**
+  String get sleepWithInterruptions;
+
+  /// No description provided for @sleepAwakenings.
+  ///
+  /// In en, this message translates to:
+  /// **'Awakenings'**
+  String get sleepAwakenings;
+
+  /// No description provided for @sleepDuringTheNight.
+  ///
+  /// In en, this message translates to:
+  /// **'During the night'**
+  String get sleepDuringTheNight;
+
+  /// No description provided for @sleepFragmentedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fragmented sleep detected'**
+  String get sleepFragmentedTitle;
+
+  /// No description provided for @sleepFragmentedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} interruptions were recorded, more than {limit}. Watch whether this pattern continues.'**
+  String sleepFragmentedMessage(int count, int limit);
+
+  /// No description provided for @sleepDataSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Data estimated from micro-movements and heart rate.'**
+  String get sleepDataSource;
+
+  /// No description provided for @sleepLastNightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'LAST NIGHT · {range}'**
+  String sleepLastNightLabel(String range);
+
+  /// No description provided for @sleepTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total sleep time'**
+  String get sleepTotalTime;
+
+  /// No description provided for @inactivitySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Immobility detection'**
+  String get inactivitySubtitle;
+
+  /// No description provided for @inactivityDaytimeWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Daytime watch'**
+  String get inactivityDaytimeWatch;
+
+  /// No description provided for @inactivityThresholdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens at {minutes} min?'**
+  String inactivityThresholdTitle(int minutes);
+
+  /// No description provided for @inactivityThresholdMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will get an advance notice to check on {name}.'**
+  String inactivityThresholdMessage(String name);
+
+  /// No description provided for @inactivityAutoResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic reset'**
+  String get inactivityAutoResetTitle;
+
+  /// No description provided for @inactivityAutoResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'When walking or moving around is detected, the counter goes back to zero without an alarm.'**
+  String get inactivityAutoResetMessage;
+
+  /// No description provided for @inactivityRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get inactivityRecentActivity;
+
+  /// No description provided for @inactivityProlonged.
+  ///
+  /// In en, this message translates to:
+  /// **'Prolonged inactivity'**
+  String get inactivityProlonged;
+
+  /// No description provided for @inactivityNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal activity'**
+  String get inactivityNormal;
+
+  /// No description provided for @inactivityNoDataDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'The watch will start with the first activity data.'**
+  String get inactivityNoDataDetail;
+
+  /// No description provided for @inactivitySinceDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement since {time}.'**
+  String inactivitySinceDetail(String time);
+
+  /// No description provided for @inactivityLastMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Last movement detected {elapsed}.'**
+  String inactivityLastMovement(String elapsed);
+
+  /// No description provided for @inactivityNoMovementYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement detected yet.'**
+  String get inactivityNoMovementYet;
+
+  /// No description provided for @inactivityChipStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Not moving'**
+  String get inactivityChipStill;
+
+  /// No description provided for @inactivityChipMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving'**
+  String get inactivityChipMoving;
+
+  /// No description provided for @inactivityDetectionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection on'**
+  String get inactivityDetectionOn;
+
+  /// No description provided for @inactivityWatchHours.
+  ///
+  /// In en, this message translates to:
+  /// **'During the day from {start} to {end}'**
+  String inactivityWatchHours(String start, String end);
+
+  /// No description provided for @inactivityWatchOutsideSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside sleep hours'**
+  String get inactivityWatchOutsideSleep;
+
+  /// No description provided for @inactivityAlertAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert after'**
+  String get inactivityAlertAfter;
+
+  /// No description provided for @inactivityCounterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CURRENT COUNTER'**
+  String get inactivityCounterLabel;
+
+  /// No description provided for @inactivityCounterUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes without movement'**
+  String get inactivityCounterUnit;
+
+  /// No description provided for @inactivityNoActivityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity recorded yet.'**
+  String get inactivityNoActivityYet;
+
+  /// No description provided for @inactivityEventMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement detected'**
+  String get inactivityEventMovement;
+
+  /// No description provided for @inactivityEventMovementDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · Counter reset to zero'**
+  String inactivityEventMovementDetail(String time);
+
+  /// No description provided for @inactivityEventWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk detected'**
+  String get inactivityEventWalk;
+
+  /// No description provided for @inactivityEventWalkDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{{time} · 1 minute of activity} other{{time} · {minutes} minutes of activity}}'**
+  String inactivityEventWalkDetail(String time, int minutes);
+
+  /// No description provided for @inactivityEventInactivityDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} · {minutes} minutes without movement'**
+  String inactivityEventInactivityDetail(String time, int minutes);
+
+  /// No description provided for @stockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Treatment inventory'**
+  String get stockSubtitle;
+
+  /// No description provided for @stockEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications will show here once their stock is registered.'**
+  String get stockEmptyMessage;
+
+  /// No description provided for @stockRestockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restock recommended'**
+  String get stockRestockTitle;
+
+  /// No description provided for @stockRestockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{{name} has supply for 1 day or less.} other{{name} has supply for {days} days or less.}}'**
+  String stockRestockMessage(String name, int days);
+
+  /// No description provided for @stockMedications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get stockMedications;
+
+  /// No description provided for @stockHowCalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'How it is calculated'**
+  String get stockHowCalculated;
+
+  /// No description provided for @stockHowCalculatedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The balance updates with every confirmed dose and every new purchase.'**
+  String get stockHowCalculatedInfo;
+
+  /// No description provided for @stockRunsOutIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Runs out in about 1 day} other{Runs out in about {days} days}}'**
+  String stockRunsOutIn(int days);
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get stockLow;
+
+  /// No description provided for @stockAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get stockAvailable;
+
+  /// No description provided for @stockConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining, plural, =1{{dailyDoses} doses a day · 1 unit left} other{{dailyDoses} doses a day · {remaining} units left}}'**
+  String stockConsumption(String dailyDoses, int remaining);
+
+  /// No description provided for @stockNextPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated next purchase: {date}'**
+  String stockNextPurchase(String date);
+
+  /// No description provided for @stockAddPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add package'**
+  String get stockAddPackage;
 }
 
 class _AppLocalizationsDelegate
