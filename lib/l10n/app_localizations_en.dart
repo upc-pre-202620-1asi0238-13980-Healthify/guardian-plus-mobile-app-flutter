@@ -305,10 +305,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authAccountVerified => 'Account verified. You can now sign in.';
 
   @override
-  String get authGoogleSoon =>
-      'Google Sign-In will be connected in a future update.';
-
-  @override
   String get authGoogleSignInFailed =>
       'Could not sign in with Google. Try again.';
 

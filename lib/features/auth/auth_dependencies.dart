@@ -108,6 +108,7 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
     () => RegisterViewmodel(
       registerUseCase: getIt<RegisterUseCase>(),
       getEmailAvailability: getIt<GetEmailAvailabilityUseCase>(),
+      signInWithGoogleUseCase: getIt<SignInWithGoogleUseCase>(),
     ),
   );
 

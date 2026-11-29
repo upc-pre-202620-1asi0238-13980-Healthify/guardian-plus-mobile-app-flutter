@@ -306,10 +306,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cuenta verificada. Ya puedes iniciar sesión.';
 
   @override
-  String get authGoogleSoon =>
-      'Google Sign-In se conectará en una próxima actualización.';
-
-  @override
   String get authGoogleSignInFailed =>
       'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
 

@@ -4,6 +4,7 @@ import 'package:guardian_plus_app/features/auth/presentation/auth_message_locali
 import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
+import 'package:guardian_plus_app/features/profile/presentation/start/session_start_page.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -64,9 +65,17 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  void _signUpWithGoogle() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.authGoogleSoon)));
+  Future<void> _signUpWithGoogle() async {
+    final signedIn = await widget.viewModel.signUpWithGoogle();
+
+    if (!mounted || !signedIn) {
+      return;
+    }
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SessionStartPage()),
+      (_) => false,
+    );
   }
 
   void _onFieldChanged(String _) => widget.viewModel.clearError();
