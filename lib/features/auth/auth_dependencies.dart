@@ -9,10 +9,13 @@ import 'package:guardian_plus_app/features/auth/application/resend_email_verific
 import 'package:guardian_plus_app/features/auth/application/request_password_reset_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/resend_otp_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/reset_password_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/sign_in_with_google_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_email_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_otp_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
+import 'package:guardian_plus_app/features/auth/infrastructure/google/google_sign_in_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/local/shared_preferences_session_repository.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/repositories/auth_repository_impl.dart';
@@ -34,6 +37,10 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
 
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(api: getIt<AuthApi>()),
+  );
+
+  getIt.registerLazySingleton<GoogleIdTokenProvider>(
+    () => GoogleSignInIdTokenProvider(),
   );
 
   getIt.registerLazySingleton<LoginUseCase>(
@@ -75,6 +82,14 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
     () => ResetPasswordUseCase(repository: getIt<AuthRepository>()),
   );
 
+  getIt.registerLazySingleton<SignInWithGoogleUseCase>(
+    () => SignInWithGoogleUseCase(
+      googleIdTokenProvider: getIt<GoogleIdTokenProvider>(),
+      repository: getIt<AuthRepository>(),
+      sessionRepository: getIt<SessionRepository>(),
+    ),
+  );
+
   getIt.registerLazySingleton<LogoutUseCase>(
     () => LogoutUseCase(
       careContextStore: getIt<CareContextStore>(),
@@ -83,13 +98,17 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
   );
 
   getIt.registerFactory<LoginViewmodel>(
-    () => LoginViewmodel(loginUseCase: getIt<LoginUseCase>()),
+    () => LoginViewmodel(
+      loginUseCase: getIt<LoginUseCase>(),
+      signInWithGoogleUseCase: getIt<SignInWithGoogleUseCase>(),
+    ),
   );
 
   getIt.registerFactory<RegisterViewmodel>(
     () => RegisterViewmodel(
       registerUseCase: getIt<RegisterUseCase>(),
       getEmailAvailability: getIt<GetEmailAvailabilityUseCase>(),
+      signInWithGoogleUseCase: getIt<SignInWithGoogleUseCase>(),
     ),
   );
 

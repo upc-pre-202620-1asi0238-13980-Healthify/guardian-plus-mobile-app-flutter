@@ -4,6 +4,7 @@ import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dar
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
 import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.dart';
+import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_dtos.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthApi api;
@@ -67,11 +68,12 @@ class AuthRepositoryImpl implements AuthRepository {
   }) async {
     final dto = await api.verifyOtp(userAccountId: userAccountId, code: code);
 
-    return AuthenticatedSession(
-      userAccountId: dto.userAccountId,
-      accessToken: dto.accessToken,
-      expiresAt: DateTime.parse(dto.expiresAt).toUtc(),
-    );
+    return _toSession(dto);
+  }
+
+  @override
+  Future<AuthenticatedSession> signInWithGoogle(String idToken) async {
+    return _toSession(await api.signInWithGoogle(idToken));
   }
 
   @override
@@ -97,5 +99,13 @@ class AuthRepositoryImpl implements AuthRepository {
     final dto = await api.getEmailAvailability(email);
 
     return dto.available;
+  }
+
+  AuthenticatedSession _toSession(AuthenticatedSessionDto dto) {
+    return AuthenticatedSession(
+      userAccountId: dto.userAccountId,
+      accessToken: dto.accessToken,
+      expiresAt: DateTime.parse(dto.expiresAt).toUtc(),
+    );
   }
 }

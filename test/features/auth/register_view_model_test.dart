@@ -1,17 +1,26 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/sign_in_with_google_use_case.dart';
+import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
 
 import 'fakes.dart';
 
 void main() {
   late FakeAuthRepository repository;
+  late FakeGoogleIdTokenProvider googleIdTokenProvider;
+  late FakeSessionRepository sessionRepository;
 
   RegisterViewmodel createViewModel() {
     return RegisterViewmodel(
       registerUseCase: RegisterUseCase(repository: repository),
       getEmailAvailability: GetEmailAvailabilityUseCase(repository: repository),
+      signInWithGoogleUseCase: SignInWithGoogleUseCase(
+        googleIdTokenProvider: googleIdTokenProvider,
+        repository: repository,
+        sessionRepository: sessionRepository,
+      ),
     );
   }
 
@@ -28,7 +37,11 @@ void main() {
     );
   }
 
-  setUp(() => repository = FakeAuthRepository());
+  setUp(() {
+    repository = FakeAuthRepository();
+    googleIdTokenProvider = FakeGoogleIdTokenProvider();
+    sessionRepository = FakeSessionRepository();
+  });
 
   test('creates the account and moves on to the email verification', () async {
     final navigation = await register(createViewModel());
@@ -67,5 +80,29 @@ void main() {
     final viewModel = createViewModel()..togglePasswordVisibility();
 
     expect(viewModel.state.isPasswordHidden, isFalse);
+  });
+
+  test('signs up with Google and keeps the session', () async {
+    final viewModel = createViewModel();
+
+    expect(await viewModel.signUpWithGoogle(), isTrue);
+    expect(sessionRepository.saved, isNotNull);
+    expect(viewModel.state.isLoading, isFalse);
+  });
+
+  test('stays on the sign-up when the user closes the Google picker', () async {
+    googleIdTokenProvider.error = const GoogleSignInCancelled();
+    final viewModel = createViewModel();
+
+    expect(await viewModel.signUpWithGoogle(), isFalse);
+    expect(viewModel.state.errorMessage, isNull);
+  });
+
+  test('shows the error when Google rejects the account', () async {
+    googleIdTokenProvider.error = const GoogleSignInFailure();
+    final viewModel = createViewModel();
+
+    expect(await viewModel.signUpWithGoogle(), isFalse);
+    expect(viewModel.state.errorMessage, GoogleSignInFailure.defaultMessage);
   });
 }

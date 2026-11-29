@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
 
 String localizeAuthMessage(BuildContext context, String message) {
@@ -18,6 +19,9 @@ String localizeAuthMessage(BuildContext context, String message) {
 
     case 'Ya existe una cuenta con este correo':
       return context.l10n.authEmailTaken;
+
+    case GoogleSignInFailure.defaultMessage:
+      return context.l10n.authGoogleSignInFailed;
 
     case 'Te enviamos un nuevo código.':
       return context.l10n.otpNewCodeSent;

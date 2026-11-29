@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/sign_in_with_google_use_case.dart';
 import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_state.dart';
 
@@ -14,10 +15,12 @@ class RegisterNavigation {
 class RegisterViewmodel extends ChangeNotifier {
   final RegisterUseCase registerUseCase;
   final GetEmailAvailabilityUseCase getEmailAvailability;
+  final SignInWithGoogleUseCase signInWithGoogleUseCase;
 
   RegisterViewmodel({
     required this.registerUseCase,
     required this.getEmailAvailability,
+    required this.signInWithGoogleUseCase,
   });
 
   RegisterState _state = const RegisterState();
@@ -124,6 +127,37 @@ class RegisterViewmodel extends ChangeNotifier {
       notifyListeners();
 
       return null;
+    }
+  }
+
+  /// The platform creates the account of a new Google user, so signing up with Google is signing in.
+  /// Returns true once the platform session is kept; false when it failed or the user closed Google's picker.
+  Future<bool> signUpWithGoogle() async {
+    if (_state.isLoading) {
+      return false;
+    }
+
+    _state = _state.copyWith(isLoading: true, errorMessage: null);
+
+    notifyListeners();
+
+    try {
+      final session = await signInWithGoogleUseCase.execute();
+
+      _state = _state.copyWith(isLoading: false);
+
+      notifyListeners();
+
+      return session != null;
+    } catch (error) {
+      _state = _state.copyWith(
+        isLoading: false,
+        errorMessage: error.toString(),
+      );
+
+      notifyListeners();
+
+      return false;
     }
   }
 

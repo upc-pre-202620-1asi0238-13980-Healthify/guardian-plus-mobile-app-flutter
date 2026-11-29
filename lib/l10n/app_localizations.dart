@@ -662,11 +662,11 @@ abstract class AppLocalizations {
   /// **'Account verified. You can now sign in.'**
   String get authAccountVerified;
 
-  /// No description provided for @authGoogleSoon.
+  /// No description provided for @authGoogleSignInFailed.
   ///
   /// In en, this message translates to:
-  /// **'Google Sign-In will be connected in a future update.'**
-  String get authGoogleSoon;
+  /// **'Could not sign in with Google. Try again.'**
+  String get authGoogleSignInFailed;
 
   /// No description provided for @registerFullName.
   ///

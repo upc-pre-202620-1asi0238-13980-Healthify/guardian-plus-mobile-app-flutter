@@ -1,8 +1,10 @@
 import 'package:guardian_plus_app/core/network/api_exception.dart';
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
+import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 import 'package:guardian_plus_app/features/auth/domain/login_outcome.dart';
 import 'package:guardian_plus_app/features/auth/domain/registered_user_account.dart';
+import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 
 class FakeAuthRepository implements AuthRepository {
   bool emailAvailable = true;
@@ -74,4 +76,37 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> resendOtp(String userAccountId) async {}
+
+  @override
+  Future<AuthenticatedSession> signInWithGoogle(String idToken) async =>
+      AuthenticatedSession(
+        userAccountId: 'account-1',
+        accessToken: 'token',
+        expiresAt: DateTime.utc(2100),
+      );
+}
+
+class FakeGoogleIdTokenProvider implements GoogleIdTokenProvider {
+  Object? error;
+
+  @override
+  Future<String> requestIdToken() async {
+    if (error != null) {
+      throw error!;
+    }
+    return 'google-id-token';
+  }
+}
+
+class FakeSessionRepository implements SessionRepository {
+  AuthenticatedSession? saved;
+
+  @override
+  AuthenticatedSession? currentSession() => saved;
+
+  @override
+  void save(AuthenticatedSession session) => saved = session;
+
+  @override
+  void clear() => saved = null;
 }

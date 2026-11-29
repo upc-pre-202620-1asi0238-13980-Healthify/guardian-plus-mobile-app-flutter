@@ -94,7 +94,7 @@
     "authContinueWithGoogle":  "Continuar con Google",
     "authTermsNotice":  "Al ingresar, aceptas los Términos de uso y la Política de privacidad",
     "authAccountVerified":  "Cuenta verificada. Ya puedes iniciar sesión.",
-    "authGoogleSoon":  "Google Sign-In se conectará en una próxima actualización.",
+    "authGoogleSignInFailed":  "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
     "registerFullName":  "Nombre completo",
     "registerFullNameHint":  "Juan Pérez",
     "registerPasswordHint":  "Mínimo 8 caracteres",
