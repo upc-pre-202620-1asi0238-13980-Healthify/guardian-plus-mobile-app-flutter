@@ -5,7 +5,6 @@ import 'package:guardian_plus_app/features/care_routines_wellness/application/co
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_medication_stocks_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/medication_stock.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_state.dart';
 
 /// "Stock de medicinas": doses left of each medication and how long they last.
@@ -27,7 +26,7 @@ class StockViewModel extends ChangeNotifier implements RoutineMessageSource {
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
@@ -35,10 +34,7 @@ class StockViewModel extends ChangeNotifier implements RoutineMessageSource {
       final stocks = await getMedicationStocks.execute(_careContext.careRecipientProfileId);
       _emit(_state.copyWith(isLoading: false, isLoaded: true, stocks: stocks));
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar el stock'),
-      ));
+      _emit(_state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadStock)));
     }
   }
 
@@ -48,14 +44,15 @@ class StockViewModel extends ChangeNotifier implements RoutineMessageSource {
     _emit(_state.copyWith(restockingId: () => stock.id));
     try {
       final updated = await confirmMedicationAcquisition.execute(stock.id);
-      _emit(_state.copyWith(
-        stocks: [
-          for (final current in _state.stocks) current.id == updated.id ? updated : current,
-        ],
-        message: () => 'Stock actualizado: se añadieron ${updated.remainingDoses - stock.remainingDoses} unidades',
-      ));
+      _emit(
+        _state.copyWith(
+          stocks: [for (final current in _state.stocks) current.id == updated.id ? updated : current],
+          message: () =>
+              RoutineMessage(RoutineNotice.medicationRestocked, count: updated.remainingDoses - stock.remainingDoses),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(message: () => routineErrorMessage(e, 'No se pudo añadir el envase')));
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.restockMedication)));
     }
     _emit(_state.copyWith(restockingId: () => null));
   }

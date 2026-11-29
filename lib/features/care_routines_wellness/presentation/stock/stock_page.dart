@@ -12,6 +12,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class StockPage extends StatefulWidget {
   final StockViewModel viewModel;
@@ -34,10 +35,11 @@ class _StockPageState extends State<StockPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Stock de medicinas',
-        subtitle: 'Inventario del tratamiento',
+        title: l10n.routineStockTitle,
+        subtitle: l10n.stockSubtitle,
         onBackPressed: () => Navigator.pop(context),
       ),
       body: RoutineMessageEffect(
@@ -48,14 +50,11 @@ class _StockPageState extends State<StockPage> {
             final state = _viewModel.state;
             return switch (state) {
               StockState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
-              StockState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
-                onRetry: _viewModel.load,
-              ),
-              StockState(stocks: []) => const RoutineEmptyState(
+              StockState(isLoaded: false) => RoutineErrorState(message: state.errorMessage, onRetry: _viewModel.load),
+              StockState(stocks: []) => RoutineEmptyState(
                 icon: Icons.layers_outlined,
-                title: 'Sin medicamentos registrados',
-                message: 'Los medicamentos aparecerán aquí cuando se registre su stock.',
+                title: l10n.routineStockNone,
+                message: l10n.stockEmptyMessage,
               ),
               _ => _StockList(state: state, onAddPackage: _viewModel.addPackage),
             };
@@ -74,6 +73,7 @@ class _StockList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final lowest = state.lowStocks.firstOrNull;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -81,17 +81,13 @@ class _StockList extends StatelessWidget {
         if (lowest != null) ...[
           RoutineBanner(
             icon: Icons.layers_outlined,
-            title: 'Reposición recomendada',
-            message: plural(
-              _wholeDaysOfSupply(lowest),
-              '${lowest.medicationName} tiene disponibilidad para ${_wholeDaysOfSupply(lowest)} día o menos.',
-              '${lowest.medicationName} tiene disponibilidad para ${_wholeDaysOfSupply(lowest)} días o menos.',
-            ),
+            title: l10n.stockRestockTitle,
+            message: l10n.stockRestockMessage(lowest.medicationName, lowest.wholeDaysOfSupply),
             tone: RoutineTone.orange,
           ),
           const SizedBox(height: 10),
         ],
-        const RoutineSectionTitle(text: 'Medicamentos'),
+        RoutineSectionTitle(text: l10n.stockMedications),
         for (final stock in state.stocks) ...[
           const SizedBox(height: 10),
           _StockCard(
@@ -102,12 +98,9 @@ class _StockList extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 10),
-        const RoutineSectionTitle(text: 'Cómo se calcula'),
+        RoutineSectionTitle(text: l10n.stockHowCalculated),
         const SizedBox(height: 10),
-        const RoutineInfoLine(
-          icon: Icons.assignment_turned_in_outlined,
-          text: 'El balance se actualiza con cada dosis confirmada y cada nueva adquisición.',
-        ),
+        RoutineInfoLine(icon: Icons.assignment_turned_in_outlined, text: l10n.stockHowCalculatedInfo),
       ],
     );
   }
@@ -123,21 +116,18 @@ class _StockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final low = stock.restockRecommended;
     final (visualContainer, visualContent) = (low ? RoutineTone.yellow : RoutineTone.mint).colorsIn(colors);
-    final days = _wholeDaysOfSupply(stock);
+    final days = stock.wholeDaysOfSupply;
     final depletion = stock.estimatedDepletionDate;
     final title = [stock.medicationName, ?stock.dosage].join(' ');
     final consumption = stock.dailyConsumption;
     final dailyDoses = consumption % 1 == 0 ? consumption.toInt().toString() : consumption.toString();
     final remaining = stock.remainingDoses;
-    final runsOut = plural(
-      days,
-      'Se agotará aproximadamente en $days día',
-      'Se agotará aproximadamente en $days días',
-    );
+    final runsOut = l10n.stockRunsOutIn(days);
 
     return RoutineCard(
       children: [
@@ -160,18 +150,16 @@ class _StockCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(title, style: text.titleSmall?.copyWith(color: colors.onSurface))),
+                      Expanded(
+                        child: Text(title, style: text.titleSmall?.copyWith(color: colors.onSurface)),
+                      ),
                       low
-                          ? const RoutineBadge(text: 'Stock bajo', tone: RoutineTone.orange)
-                          : const RoutineBadge(text: 'Disponible'),
+                          ? RoutineBadge(text: l10n.stockLow, tone: RoutineTone.orange)
+                          : RoutineBadge(text: l10n.stockAvailable),
                     ],
                   ),
                   Text(
-                    plural(
-                      remaining,
-                      '$dailyDoses dosis al día · $remaining unidad restante',
-                      '$dailyDoses dosis al día · $remaining unidades restantes',
-                    ),
+                    l10n.stockConsumption(dailyDoses, remaining),
                     style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   Padding(
@@ -182,7 +170,7 @@ class _StockCard extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    !low && depletion != null ? 'Próxima compra estimada: ${formatDayOfMonth(depletion)}' : runsOut,
+                    !low && depletion != null ? l10n.stockNextPurchase(formatDayOfMonth(l10n, depletion)) : runsOut,
                     style: text.labelMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
@@ -192,12 +180,9 @@ class _StockCard extends StatelessWidget {
         ),
         if (low) ...[
           const SizedBox(height: 12),
-          RoutinePrimaryButton(text: 'Añadir envase', isLoading: isRestocking, onPressed: onAddPackage),
+          RoutinePrimaryButton(text: l10n.stockAddPackage, isLoading: isRestocking, onPressed: onAddPackage),
         ],
       ],
     );
   }
 }
-
-// "para 3 días": a partial day still counts as a day of medication at hand
-int _wholeDaysOfSupply(MedicationStock stock) => stock.remainingDaysOfSupply.ceil();
