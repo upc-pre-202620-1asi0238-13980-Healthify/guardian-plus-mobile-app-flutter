@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/auth/domain/otp_purpose.dart';
+import 'package:guardian_plus_app/features/auth/presentation/auth_message_localizer.dart';
+import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_state.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_view_model.dart';
 import 'package:guardian_plus_app/features/profile/presentation/start/session_start_page.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
-import 'package:guardian_plus_app/features/auth/presentation/auth_message_localizer.dart';
 
+/// Prototype's OTP screen, used for both codes IAM emails: the one that
+/// verifies a new account's email and the second factor of a sign-in.
 class OtpVerificationPage extends StatefulWidget {
   final String userAccountId;
   final String email;
@@ -50,23 +52,30 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
       purpose: widget.purpose,
     );
 
-    if (!mounted || !verified) {
+    if (!mounted) {
+      return;
+    }
+
+    if (!verified) {
       codeController.clear();
       return;
     }
 
-    if (widget.purpose == OtpPurpose.login) {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const SessionStartPage()),
-        (_) => false,
-      );
+    switch (widget.purpose) {
+      // The second factor completes the sign-in
+      case OtpPurpose.login:
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const SessionStartPage()),
+          (_) => false,
+        );
 
-      return;
+      // Verifying the email ends the flow back on the login
+      case OtpPurpose.emailVerification:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.authAccountVerified)),
+        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
     }
-
-    // Para EMAIL_VERIFICATION:
-    // devolvemos true a RegisterPage.
-    Navigator.of(context).pop(true);
   }
 
   Future<void> _resend() async {
@@ -93,174 +102,161 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
               return;
             }
 
-            ScaffoldMessenger.of(this.context)
-                .showSnackBar(SnackBar(content: Text(actionMessage)));
+            ScaffoldMessenger.of(this.context).showSnackBar(
+              SnackBar(
+                content: Text(localizeAuthMessage(this.context, actionMessage)),
+              ),
+            );
 
             viewModel.clearActionMessage();
           });
         }
 
-        final isEmailVerification =
-            widget.purpose == OtpPurpose.emailVerification;
+        final errorMessage = state.errorMessage;
 
-        return Scaffold(
-          backgroundColor: AppColors.sheet,
-          appBar: AppBar(
-            backgroundColor: AppColors.sheet,
-            title: Text(
-              isEmailVerification
-                  ? context.l10n.otpVerifyEmailTitle
-                  : context.l10n.otpVerificationTitle,
+        return AuthLayout(
+          headerTitle: context.l10n.otpHeaderTitle,
+          headerSubtitle: context.l10n.otpHeaderSubtitle,
+          children: [
+            AuthSheetTitle(
+              title: context.l10n.otpTitle,
+              subtitle: context.l10n.otpCodeSentPrefix,
+              highlight: maskEmail(widget.email),
+              onBack: () => Navigator.of(context).pop(),
             ),
-          ),
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(24),
-              children: [
-                const SizedBox(height: 28),
-
-                const Icon(
-                  Icons.mark_email_read_outlined,
-                  size: 56,
-                  color: AppColors.primary,
-                ),
-
-                const SizedBox(height: 24),
-
-                Text(
-                  isEmailVerification
-                      ? context.l10n.otpConfirmEmail
-                      : context.l10n.otpCheckEmail,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  context.l10n.otpCodeSentPrefix + ' ' + widget.email + '.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textMuted),
-                ),
-
-                const SizedBox(height: 32),
-
-                TextField(
-                  controller: codeController,
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.center,
-                  maxLength: authCodeLength,
-                  autofocus: true,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(authCodeLength),
-                  ],
-                  onChanged: viewModel.onCodeChanged,
-                  onSubmitted: (_) {
-                    if (state.isComplete && !state.isLoading) {
-                      _verify();
-                    }
-                  },
-                  style: const TextStyle(
-                    fontSize: 28,
-                    letterSpacing: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    hintText: '000000',
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(color: AppColors.primary),
-                    ),
-                  ),
-                ),
-
-                if (state.errorMessage != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    localizeAuthMessage(context, state.errorMessage!),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-
-                const SizedBox(height: 24),
-
-                SizedBox(
-                  height: 46,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: state.isLoading || !state.isComplete
-                        ? null
-                        : _verify,
-                    child: state.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            isEmailVerification
-                                ? context.l10n.otpVerifyEmail
-                                : context.l10n.otpVerifyCode,
-                          ),
-                  ),
-                ),
-
-                const SizedBox(height: 22),
-
-                TextButton(
-                  onPressed: state.canResend ? _resend : null,
-                  child: state.isResending
-                      ? Text(context.l10n.otpResending)
-                      : state.canResend
-                      ? Text(context.l10n.otpResendCode)
-                      : Text(
-                          context.l10n.otpResendIn +
-                              ' ' +
-                              state.resendCountdown.toString(),
-                        ),
-                ),
-
-                if (isEmailVerification) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.otpMustVerifyBeforeLogin,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                  ),
-                ],
-              ],
+            const SizedBox(height: 28),
+            OtpCodeBoxes(
+              controller: codeController,
+              onChanged: viewModel.onCodeChanged,
+              onDone: () {
+                if (state.isComplete && !state.isLoading) {
+                  _verify();
+                }
+              },
             ),
-          ),
+            const SizedBox(height: 12),
+            AuthErrorMessage(
+              message: errorMessage == null
+                  ? null
+                  : localizeAuthMessage(context, errorMessage),
+            ),
+            const SizedBox(height: 24),
+            AuthPrimaryButton(
+              text: context.l10n.otpVerifyCode,
+              isLoading: state.isLoading,
+              enabled: state.isComplete,
+              icon: Icons.verified_user_outlined,
+              onPressed: _verify,
+            ),
+            const SizedBox(height: 20),
+            _ResendRow(state: state, onResend: _resend),
+            const SizedBox(height: 28),
+            const _ExpiryNotice(),
+            const SizedBox(height: 16),
+          ],
         );
       },
+    );
+  }
+}
+
+class _ResendRow extends StatelessWidget {
+  final OtpVerificationState state;
+  final VoidCallback onResend;
+
+  const _ResendRow({required this.state, required this.onResend});
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.resendAvailableInSec > 0) {
+      return Text.rich(
+        TextSpan(
+          text: context.l10n.otpResendCodeIn,
+          children: [
+            TextSpan(
+              text: state.resendCountdown,
+              style: const TextStyle(
+                fontFamily: AppFonts.mono,
+                fontFamilyFallback: AppFonts.monoFallback,
+                fontWeight: FontWeight.w600,
+                color: AuthColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 15, color: AuthColors.textMuted),
+      );
+    }
+
+    return Center(
+      child: TextButton(
+        onPressed: state.canResend ? onResend : null,
+        style: TextButton.styleFrom(
+          foregroundColor: AuthColors.brandGreen,
+          disabledForegroundColor: AuthColors.textMuted,
+        ),
+        child: Text(
+          context.l10n.otpResendCode,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExpiryNotice extends StatelessWidget {
+  const _ExpiryNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final time = context.l10n.otpExpiryTime;
+    final notice = context.l10n.otpExpiry(time);
+    final timeStart = notice.indexOf(time);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: AuthColors.fieldBorder),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.verified_user_outlined,
+            size: 18,
+            color: AuthColors.brandGreen,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text.rich(
+              timeStart < 0
+                  ? TextSpan(text: notice)
+                  : TextSpan(
+                      children: [
+                        TextSpan(text: notice.substring(0, timeStart)),
+                        TextSpan(
+                          text: time,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AuthColors.textPrimary,
+                          ),
+                        ),
+                        TextSpan(
+                          text: notice.substring(timeStart + time.length),
+                        ),
+                      ],
+                    ),
+              style: const TextStyle(
+                fontSize: 13,
+                height: 19 / 13,
+                color: AuthColors.textMuted,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

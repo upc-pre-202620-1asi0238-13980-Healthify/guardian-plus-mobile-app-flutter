@@ -76,4 +76,34 @@ class AuthApi {
       body: {'userAccountId': userAccountId},
     );
   }
+
+  Future<void> requestPasswordReset(String email) async {
+    await apiClient.post(
+      'auth/password-reset/request',
+      authenticated: false,
+      body: {'email': email},
+    );
+  }
+
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await apiClient.post(
+      'auth/password-reset/confirm',
+      authenticated: false,
+      body: {'token': token, 'newPassword': newPassword},
+    );
+  }
+
+  Future<EmailAvailabilityDto> getEmailAvailability(String email) async {
+    final json = await apiClient.get(
+      'user-accounts/availability?email=${Uri.encodeQueryComponent(email)}',
+      authenticated: false,
+    );
+
+    return EmailAvailabilityDto.fromJson(
+      Map<String, dynamic>.from(json as Map),
+    );
+  }
 }

@@ -668,18 +668,6 @@ abstract class AppLocalizations {
   /// **'Google Sign-In will be connected in a future update.'**
   String get authGoogleSoon;
 
-  /// No description provided for @registerJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Join Guardian+'**
-  String get registerJoin;
-
-  /// No description provided for @registerSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your caregiver account'**
-  String get registerSubtitle;
-
   /// No description provided for @registerFullName.
   ///
   /// In en, this message translates to:
@@ -710,47 +698,11 @@ abstract class AppLocalizations {
   /// **'Repeat your password'**
   String get registerConfirmPasswordHint;
 
-  /// No description provided for @registerVerificationNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'We will send a verification code to your email.'**
-  String get registerVerificationNotice;
-
-  /// No description provided for @otpVerifyEmailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify your email'**
-  String get otpVerifyEmailTitle;
-
-  /// No description provided for @otpVerificationTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Verification'**
-  String get otpVerificationTitle;
-
-  /// No description provided for @otpConfirmEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your email'**
-  String get otpConfirmEmail;
-
-  /// No description provided for @otpCheckEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Check your email'**
-  String get otpCheckEmail;
-
   /// No description provided for @otpCodeSentPrefix.
   ///
   /// In en, this message translates to:
   /// **'We sent a 6-digit code to'**
   String get otpCodeSentPrefix;
-
-  /// No description provided for @otpVerifyEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify email'**
-  String get otpVerifyEmail;
 
   /// No description provided for @otpVerifyCode.
   ///
@@ -758,29 +710,11 @@ abstract class AppLocalizations {
   /// **'Verify code'**
   String get otpVerifyCode;
 
-  /// No description provided for @otpResending.
-  ///
-  /// In en, this message translates to:
-  /// **'Resending...'**
-  String get otpResending;
-
   /// No description provided for @otpResendCode.
   ///
   /// In en, this message translates to:
   /// **'Resend code'**
   String get otpResendCode;
-
-  /// No description provided for @otpResendIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Resend in'**
-  String get otpResendIn;
-
-  /// No description provided for @otpMustVerifyBeforeLogin.
-  ///
-  /// In en, this message translates to:
-  /// **'You must verify your email before signing in.'**
-  String get otpMustVerifyBeforeLogin;
 
   /// No description provided for @authLogoutQuestionPrefix.
   ///
@@ -1363,6 +1297,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We sent you a new code.'**
   String get otpNewCodeSent;
+
+  /// No description provided for @authBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get authBack;
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get authBackToLogin;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'The password must have at least 8 characters.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authPasswordsMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get authPasswordsMismatch;
+
+  /// No description provided for @authEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get authEmailTaken;
+
+  /// No description provided for @authTermsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'By signing up, you accept the '**
+  String get authTermsPrefix;
+
+  /// No description provided for @authTermsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get authTermsOfUse;
+
+  /// No description provided for @authTermsAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and the '**
+  String get authTermsAnd;
+
+  /// No description provided for @authPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authPrivacyPolicy;
+
+  /// No description provided for @registerHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first\nwatch.'**
+  String get registerHeaderTitle;
+
+  /// No description provided for @registerHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join thousands of caregivers who trust Guardian+.'**
+  String get registerHeaderSubtitle;
+
+  /// No description provided for @registerRoleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up as the main caregiver'**
+  String get registerRoleSubtitle;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Create caregiver account'**
+  String get registerSubmit;
+
+  /// No description provided for @registerDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign up with'**
+  String get registerDivider;
+
+  /// No description provided for @registerWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Google'**
+  String get registerWithGoogle;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? '**
+  String get registerHaveAccount;
+
+  /// No description provided for @otpHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify\nyour identity.'**
+  String get otpHeaderTitle;
+
+  /// No description provided for @otpHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We confirm it is you before giving you access.'**
+  String get otpHeaderSubtitle;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get otpTitle;
+
+  /// No description provided for @otpResendCodeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in '**
+  String get otpResendCodeIn;
+
+  /// No description provided for @otpExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'The code expires in {time}. Never share it with anyone, including Guardian+ support.'**
+  String otpExpiry(String time);
+
+  /// No description provided for @otpExpiryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'10 minutes'**
+  String get otpExpiryTime;
+
+  /// No description provided for @forgotHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover\nyour access.'**
+  String get forgotHeaderTitle;
+
+  /// No description provided for @forgotHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send you a code to reset your password.'**
+  String get forgotHeaderSubtitle;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email linked to your account'**
+  String get forgotSubtitle;
+
+  /// No description provided for @forgotSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send recovery code'**
+  String get forgotSubmit;
+
+  /// No description provided for @resetHeaderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a\nnew password.'**
+  String get resetHeaderTitle;
+
+  /// No description provided for @resetHeaderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password only you know.'**
+  String get resetHeaderSubtitle;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get resetTitle;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from the recovery email and your new password'**
+  String get resetSubtitle;
+
+  /// No description provided for @resetCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get resetCodeLabel;
+
+  /// No description provided for @resetCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'000000'**
+  String get resetCodeHint;
+
+  /// No description provided for @resetSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get resetSubmit;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password was updated. You can now sign in.'**
+  String get resetDone;
 
   /// No description provided for @alertSeverityCritical.
   ///

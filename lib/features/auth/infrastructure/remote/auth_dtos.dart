@@ -59,3 +59,17 @@ class AuthenticatedSessionDto {
     );
   }
 }
+
+class EmailAvailabilityDto {
+  final String email;
+  final bool available;
+
+  const EmailAvailabilityDto({required this.email, required this.available});
+
+  factory EmailAvailabilityDto.fromJson(Map<String, dynamic> json) {
+    return EmailAvailabilityDto(
+      email: json['email'] as String,
+      available: json['available'] as bool,
+    );
+  }
+}

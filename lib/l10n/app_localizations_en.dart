@@ -309,12 +309,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google Sign-In will be connected in a future update.';
 
   @override
-  String get registerJoin => 'Join Guardian+';
-
-  @override
-  String get registerSubtitle => 'Create your caregiver account';
-
-  @override
   String get registerFullName => 'Full name';
 
   @override
@@ -330,42 +324,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerConfirmPasswordHint => 'Repeat your password';
 
   @override
-  String get registerVerificationNotice =>
-      'We will send a verification code to your email.';
-
-  @override
-  String get otpVerifyEmailTitle => 'Verify your email';
-
-  @override
-  String get otpVerificationTitle => 'Verification';
-
-  @override
-  String get otpConfirmEmail => 'Confirm your email';
-
-  @override
-  String get otpCheckEmail => 'Check your email';
-
-  @override
   String get otpCodeSentPrefix => 'We sent a 6-digit code to';
-
-  @override
-  String get otpVerifyEmail => 'Verify email';
 
   @override
   String get otpVerifyCode => 'Verify code';
 
   @override
-  String get otpResending => 'Resending...';
-
-  @override
   String get otpResendCode => 'Resend code';
-
-  @override
-  String get otpResendIn => 'Resend in';
-
-  @override
-  String get otpMustVerifyBeforeLogin =>
-      'You must verify your email before signing in.';
 
   @override
   String get authLogoutQuestionPrefix =>
@@ -682,6 +647,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpNewCodeSent => 'We sent you a new code.';
+
+  @override
+  String get authBack => 'Back';
+
+  @override
+  String get authBackToLogin => 'Back to sign in';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
+
+  @override
+  String get authInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get authPasswordTooShort =>
+      'The password must have at least 8 characters.';
+
+  @override
+  String get authPasswordsMismatch => 'The passwords do not match.';
+
+  @override
+  String get authEmailTaken => 'An account with this email already exists.';
+
+  @override
+  String get authTermsPrefix => 'By signing up, you accept the ';
+
+  @override
+  String get authTermsOfUse => 'Terms of Use';
+
+  @override
+  String get authTermsAnd => ' and the ';
+
+  @override
+  String get authPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get registerHeaderTitle => 'Your first\nwatch.';
+
+  @override
+  String get registerHeaderSubtitle =>
+      'Join thousands of caregivers who trust Guardian+.';
+
+  @override
+  String get registerRoleSubtitle => 'Sign up as the main caregiver';
+
+  @override
+  String get registerSubmit => 'Create caregiver account';
+
+  @override
+  String get registerDivider => 'or sign up with';
+
+  @override
+  String get registerWithGoogle => 'Sign up with Google';
+
+  @override
+  String get registerHaveAccount => 'Already have an account? ';
+
+  @override
+  String get otpHeaderTitle => 'Verify\nyour identity.';
+
+  @override
+  String get otpHeaderSubtitle =>
+      'We confirm it is you before giving you access.';
+
+  @override
+  String get otpTitle => 'Verification code';
+
+  @override
+  String get otpResendCodeIn => 'Resend code in ';
+
+  @override
+  String otpExpiry(String time) {
+    return 'The code expires in $time. Never share it with anyone, including Guardian+ support.';
+  }
+
+  @override
+  String get otpExpiryTime => '10 minutes';
+
+  @override
+  String get forgotHeaderTitle => 'Recover\nyour access.';
+
+  @override
+  String get forgotHeaderSubtitle =>
+      'We will send you a code to reset your password.';
+
+  @override
+  String get forgotTitle => 'Recover password';
+
+  @override
+  String get forgotSubtitle => 'Enter the email linked to your account';
+
+  @override
+  String get forgotSubmit => 'Send recovery code';
+
+  @override
+  String get resetHeaderTitle => 'Create a\nnew password.';
+
+  @override
+  String get resetHeaderSubtitle => 'Choose a password only you know.';
+
+  @override
+  String get resetTitle => 'New password';
+
+  @override
+  String get resetSubtitle =>
+      'Enter the code from the recovery email and your new password';
+
+  @override
+  String get resetCodeLabel => 'Verification code';
+
+  @override
+  String get resetCodeHint => '000000';
+
+  @override
+  String get resetSubmit => 'Save new password';
+
+  @override
+  String get resetDone => 'Your password was updated. You can now sign in.';
 
   @override
   String get alertSeverityCritical => 'Critical';

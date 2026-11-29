@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
+import 'package:guardian_plus_app/features/auth/presentation/common/auth_components.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_state.dart';
 
 class RegisterNavigation {
@@ -11,8 +13,12 @@ class RegisterNavigation {
 
 class RegisterViewmodel extends ChangeNotifier {
   final RegisterUseCase registerUseCase;
+  final GetEmailAvailabilityUseCase getEmailAvailability;
 
-  RegisterViewmodel({required this.registerUseCase});
+  RegisterViewmodel({
+    required this.registerUseCase,
+    required this.getEmailAvailability,
+  });
 
   RegisterState _state = const RegisterState();
 
@@ -24,10 +30,12 @@ class RegisterViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleConfirmPasswordVisibility() {
-    _state = _state.copyWith(
-      isConfirmPasswordHidden: !_state.isConfirmPasswordHidden,
-    );
+  void clearError() {
+    if (_state.errorMessage == null) {
+      return;
+    }
+
+    _state = _state.copyWith(errorMessage: null);
 
     notifyListeners();
   }
@@ -55,13 +63,13 @@ class RegisterViewmodel extends ChangeNotifier {
       return null;
     }
 
-    if (!_isValidEmail(normalizedEmail)) {
+    if (!isValidEmail(normalizedEmail)) {
       _setError('Ingresa un correo electrónico válido');
 
       return null;
     }
 
-    if (password.length < 8) {
+    if (password.length < minPasswordLength) {
       _setError('La contraseña debe tener al menos 8 caracteres');
 
       return null;
@@ -78,6 +86,21 @@ class RegisterViewmodel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // IAM keeps one account per email; asking first gives a clear
+      // message before sending the password
+      final available = await _isEmailAvailable(normalizedEmail);
+
+      if (!available) {
+        _state = _state.copyWith(
+          isLoading: false,
+          errorMessage: 'Ya existe una cuenta con este correo',
+        );
+
+        notifyListeners();
+
+        return null;
+      }
+
       final account = await registerUseCase.execute(
         fullName: normalizedName,
         email: normalizedEmail,
@@ -104,13 +127,18 @@ class RegisterViewmodel extends ChangeNotifier {
     }
   }
 
+  // When the check itself fails, the sign-up goes on and IAM decides
+  Future<bool> _isEmailAvailable(String email) async {
+    try {
+      return await getEmailAvailability.execute(email);
+    } catch (_) {
+      return true;
+    }
+  }
+
   void _setError(String message) {
     _state = _state.copyWith(errorMessage: message);
 
     notifyListeners();
-  }
-
-  bool _isValidEmail(String value) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
   }
 }

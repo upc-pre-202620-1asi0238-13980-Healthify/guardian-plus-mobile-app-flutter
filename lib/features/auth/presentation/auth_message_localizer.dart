@@ -7,6 +7,18 @@ String localizeAuthMessage(BuildContext context, String message) {
     case 'Completa todos los campos para continuar.':
       return context.l10n.authCompleteFields;
 
+    case 'Ingresa un correo electrónico válido':
+      return context.l10n.authInvalidEmail;
+
+    case 'La contraseña debe tener al menos 8 caracteres':
+      return context.l10n.authPasswordTooShort;
+
+    case 'Las contraseñas no coinciden':
+      return context.l10n.authPasswordsMismatch;
+
+    case 'Ya existe una cuenta con este correo':
+      return context.l10n.authEmailTaken;
+
     case 'Te enviamos un nuevo código.':
       return context.l10n.otpNewCodeSent;
 

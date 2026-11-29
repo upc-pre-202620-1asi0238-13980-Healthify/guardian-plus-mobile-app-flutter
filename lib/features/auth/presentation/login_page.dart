@@ -3,6 +3,7 @@ import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_page.dart';
+import 'package:guardian_plus_app/features/auth/presentation/password_reset/forgot_password_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
@@ -189,20 +190,18 @@ class _LoginSheetState extends State<_LoginSheet> {
     );
   }
 
-  Future<void> _openRegister() async {
-    final verified = await Navigator.of(context).push<bool>(
+  void _openRegister() {
+    // The email verification that follows confirms the new account itself
+    Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RegisterPage(viewModel: getIt<RegisterViewmodel>()),
       ),
     );
+  }
 
-    if (!mounted || verified != true) {
-      return;
-    }
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.authAccountVerified)));
+  void _openForgotPassword() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const ForgotPasswordPage()));
   }
 
   void _googleSignIn() {
@@ -296,10 +295,7 @@ class _LoginSheetState extends State<_LoginSheet> {
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
-                  onTap: () {
-                    // Password reset se conectará
-                    // en su bloque correspondiente.
-                  },
+                  onTap: _openForgotPassword,
                   child: Text(
                     context.l10n.authForgotPassword,
                     style: _monoMuted,

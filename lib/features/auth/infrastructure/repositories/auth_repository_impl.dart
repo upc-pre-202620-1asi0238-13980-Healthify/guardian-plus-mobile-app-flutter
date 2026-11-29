@@ -78,4 +78,24 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> resendOtp(String userAccountId) {
     return api.resendOtp(userAccountId);
   }
+
+  @override
+  Future<void> requestPasswordReset(String email) {
+    return api.requestPasswordReset(email);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) {
+    return api.resetPassword(token: token, newPassword: newPassword);
+  }
+
+  @override
+  Future<bool> isEmailAvailable(String email) async {
+    final dto = await api.getEmailAvailability(email);
+
+    return dto.available;
+  }
 }

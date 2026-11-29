@@ -1,11 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/auth/application/get_email_availability_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/login_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/logout_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/register_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/resend_email_verification_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/request_password_reset_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/resend_otp_use_case.dart';
+import 'package:guardian_plus_app/features/auth/application/reset_password_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_email_use_case.dart';
 import 'package:guardian_plus_app/features/auth/application/verify_otp_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/auth_repository.dart';
@@ -15,6 +18,8 @@ import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.d
 import 'package:guardian_plus_app/features/auth/infrastructure/repositories/auth_repository_impl.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/auth/presentation/otp/otp_verification_view_model.dart';
+import 'package:guardian_plus_app/features/auth/presentation/password_reset/forgot_password_view_model.dart';
+import 'package:guardian_plus_app/features/auth/presentation/password_reset/reset_password_view_model.dart';
 import 'package:guardian_plus_app/features/auth/presentation/register/register_viewmodel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +63,18 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
     () => ResendEmailVerificationUseCase(repository: getIt<AuthRepository>()),
   );
 
+  getIt.registerLazySingleton<GetEmailAvailabilityUseCase>(
+    () => GetEmailAvailabilityUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<RequestPasswordResetUseCase>(
+    () => RequestPasswordResetUseCase(repository: getIt<AuthRepository>()),
+  );
+
+  getIt.registerLazySingleton<ResetPasswordUseCase>(
+    () => ResetPasswordUseCase(repository: getIt<AuthRepository>()),
+  );
+
   getIt.registerLazySingleton<LogoutUseCase>(
     () => LogoutUseCase(
       careContextStore: getIt<CareContextStore>(),
@@ -70,7 +87,10 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
   );
 
   getIt.registerFactory<RegisterViewmodel>(
-    () => RegisterViewmodel(registerUseCase: getIt<RegisterUseCase>()),
+    () => RegisterViewmodel(
+      registerUseCase: getIt<RegisterUseCase>(),
+      getEmailAvailability: getIt<GetEmailAvailabilityUseCase>(),
+    ),
   );
 
   getIt.registerFactory<OtpVerificationViewModel>(
@@ -80,5 +100,15 @@ void setupAuth(GetIt getIt, {required SharedPreferences preferences}) {
       resendEmailVerification: getIt<ResendEmailVerificationUseCase>(),
       resendOtp: getIt<ResendOtpUseCase>(),
     ),
+  );
+
+  getIt.registerFactory<ForgotPasswordViewModel>(
+    () => ForgotPasswordViewModel(
+      requestPasswordReset: getIt<RequestPasswordResetUseCase>(),
+    ),
+  );
+
+  getIt.registerFactory<ResetPasswordViewModel>(
+    () => ResetPasswordViewModel(resetPassword: getIt<ResetPasswordUseCase>()),
   );
 }
