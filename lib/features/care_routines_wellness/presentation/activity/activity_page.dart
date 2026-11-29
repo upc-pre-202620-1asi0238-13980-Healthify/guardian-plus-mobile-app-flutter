@@ -18,6 +18,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_timeline_item.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // "Duración" options of the prototype, in minutes
 const _durations = [5, 10, 15];
@@ -47,14 +48,15 @@ class _ActivityPageState extends State<ActivityPage> {
       listenable: _viewModel,
       builder: (context, child) {
         final state = _viewModel.state;
+        final l10n = context.l10n;
         return Scaffold(
           appBar: RoutineTopBar(
-            title: 'Actividad ligera',
-            subtitle: 'Movilidad y pausas activas',
+            title: l10n.routineActivityTitle,
+            subtitle: l10n.activitySubtitle,
             onBackPressed: () => Navigator.pop(context),
             action: RoutineTopBarButton(
               icon: state.isAdding ? Icons.close : Icons.add,
-              tooltip: state.isAdding ? 'Cancelar' : 'Nueva actividad',
+              tooltip: state.isAdding ? l10n.commonCancel : l10n.activityNew,
               onPressed: _viewModel.toggleAdding,
             ),
           ),
@@ -63,7 +65,7 @@ class _ActivityPageState extends State<ActivityPage> {
             child: switch (state) {
               ActivityState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
               ActivityState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
+                message: state.errorMessage,
                 onRetry: _viewModel.load,
               ),
               ActivityState(isAdding: true) => _AddActivityForm(
@@ -88,19 +90,20 @@ class _ActivityList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final blocks = state.blocks;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       children: [
         _ActivityHeroCard(completed: state.completedCount, total: blocks.length, percentage: state.percentage),
         const SizedBox(height: 10),
-        const RoutineSectionTitle(text: 'Plan de hoy'),
+        RoutineSectionTitle(text: l10n.activityTodayPlan),
         if (blocks.isEmpty)
           RoutineEmptyState(
             icon: Icons.directions_walk,
-            title: 'Sin actividades hoy',
-            message: 'Añade una pausa activa para que la pulsera la recuerde.',
-            actionLabel: 'Nueva actividad',
+            title: l10n.routineActivityNoneToday,
+            message: l10n.activityEmptyMessage,
+            actionLabel: l10n.activityNew,
             onAction: viewModel.toggleAdding,
           ),
         for (final block in blocks) ...[
@@ -114,7 +117,7 @@ class _ActivityList extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 10),
-        const RoutineSectionTitle(text: 'Cumplimiento de actividad ligera'),
+        RoutineSectionTitle(text: l10n.activityWeeklySection),
         const SizedBox(height: 10),
         _WeeklyActivityCard(adherence: state.weeklyAdherence),
       ],
@@ -132,6 +135,7 @@ class _ActivityHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Container(
@@ -156,10 +160,13 @@ class _ActivityHeroCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('PROGRESO DE HOY', style: dataLabelStyle.copyWith(color: colors.onPrimary)),
-                    Text('$completed de $total completadas', style: text.titleMedium?.copyWith(color: colors.onPrimary)),
+                    Text(l10n.activityTodayProgress, style: dataLabelStyle.copyWith(color: colors.onPrimary)),
                     Text(
-                      'La pulsera avisará al comenzar cada bloque.',
+                      l10n.routineActivityCompletedOfTotal(completed, total),
+                      style: text.titleMedium?.copyWith(color: colors.onPrimary),
+                    ),
+                    Text(
+                      l10n.activityWristbandWillNotify,
                       style: text.bodySmall?.copyWith(color: colors.primaryContainer),
                     ),
                   ],
@@ -170,7 +177,7 @@ class _ActivityHeroCard extends StatelessWidget {
           const SizedBox(height: 14),
           RoutineProgressBar(
             percentage: percentage,
-            label: 'Adherencia diaria',
+            label: l10n.activityDailyAdherence,
             track: colors.onPrimary.withValues(alpha: 0.2),
             progress: colors.primaryContainer,
             textColor: colors.primaryContainer,
@@ -191,30 +198,33 @@ class _ActivityBlockItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = block.durationMinutes != null ? '${block.durationMinutes} minutos' : null;
+    final l10n = context.l10n;
+    final minutes = block.durationMinutes;
+    final duration = minutes != null ? l10n.routineMinutes(minutes) : null;
     final confirmedAt = block.confirmedAt;
     final (state, badge, tone) = switch (block.status) {
-      ReminderStatus.confirmed => (TimelineState.done, 'Hecha', RoutineTone.mint),
-      ReminderStatus.missed => (TimelineState.missed, 'No realizada', RoutineTone.orange),
-      ReminderStatus.issued || ReminderStatus.reissued => (TimelineState.current, 'Pendiente', RoutineTone.yellow),
-      _ when isNext => (TimelineState.current, 'Próxima', RoutineTone.yellow),
-      _ => (TimelineState.upcoming, 'Programada', RoutineTone.muted),
+      ReminderStatus.confirmed => (TimelineState.done, l10n.activityStatusDone, RoutineTone.mint),
+      ReminderStatus.missed => (TimelineState.missed, l10n.activityStatusMissed, RoutineTone.orange),
+      ReminderStatus.issued ||
+      ReminderStatus.reissued => (TimelineState.current, l10n.routineStatusPending, RoutineTone.yellow),
+      _ when isNext => (TimelineState.current, l10n.routineStatusNext, RoutineTone.yellow),
+      _ => (TimelineState.upcoming, l10n.routineStatusScheduled, RoutineTone.muted),
     };
     final second = confirmedAt != null
-        ? 'Confirmada ${formatClockTime(confirmedAt)}'
+        ? l10n.activityConfirmedAt(formatClockTime(confirmedAt))
         : block.canBeConfirmed
-        ? 'Aviso háptico'
+        ? l10n.activityHapticNotice
         : null;
 
     return RoutineTimelineItem(
       time: formatClockTime(block.scheduledTime),
       icon: Icons.directions_walk,
-      title: block.displayTitle,
+      title: block.displayTitle(l10n),
       detail: [?duration, ?second].join(' · '),
       badge: badge,
       badgeTone: tone,
       state: state,
-      actionLabel: block.canBeConfirmed ? 'Registrar como completada' : null,
+      actionLabel: block.canBeConfirmed ? l10n.activityMarkCompleted : null,
       isActionLoading: isBusy,
       onAction: onComplete,
     );
@@ -231,6 +241,7 @@ class _WeeklyActivityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final mutedStyle = text.bodySmall?.copyWith(color: colors.onSurfaceVariant);
     final adherence = this.adherence;
 
@@ -239,15 +250,15 @@ class _WeeklyActivityCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Sesiones de movilidad', style: text.titleSmall?.copyWith(color: colors.onSurface)),
+              child: Text(l10n.activityMobilitySessions, style: text.titleSmall?.copyWith(color: colors.onSurface)),
             ),
-            Text('Últimos 7 días', style: text.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
+            Text(l10n.routineLastSevenDays, style: text.labelMedium?.copyWith(color: colors.onSurfaceVariant)),
           ],
         ),
         if (adherence == null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text('No se pudo calcular la adherencia por ahora.', style: mutedStyle),
+            child: Text(l10n.routineAdherenceUnavailable, style: mutedStyle),
           )
         else ...[
           const SizedBox(height: 14),
@@ -257,9 +268,8 @@ class _WeeklyActivityCard extends StatelessWidget {
             width: double.infinity,
             child: Text(
               adherence.hasDueReminders
-                  ? '${adherence.confirmed} ejercicios de movilidad completados · '
-                        '${adherence.percentage}% de adherencia'
-                  : 'Sin actividades avisadas en los últimos 7 días',
+                  ? l10n.activityWeeklySummary(adherence.confirmed, adherence.percentage)
+                  : l10n.activityWeeklyNone,
               textAlign: TextAlign.center,
               style: mutedStyle,
             ),
@@ -299,7 +309,7 @@ class _WeekBars extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    weekdayInitial(day.date.weekday),
+                    weekdayInitial(context.l10n, day.date.weekday),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
@@ -335,35 +345,36 @@ class _AddActivityFormState extends State<_AddActivityForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final timeValid = widget.isLaterToday(_time);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
       children: [
         RoutineFormSection(
-          title: 'Nueva actividad',
+          title: l10n.activityNew,
           children: [
             RoutineTextField(
-              label: 'Actividad',
+              label: l10n.activityFormName,
               value: _name,
               onChanged: (value) => setState(() => _name = value),
-              placeholder: 'Ej. Caminata suave',
-              errorMessage: _showErrors && !_nameValid ? 'Escribe el nombre de la actividad' : null,
+              placeholder: l10n.activityFormNameHint,
+              errorMessage: _showErrors && !_nameValid ? l10n.activityFormNameError : null,
             ),
             RoutineTimeField(
-              label: 'Hora del aviso',
+              label: l10n.activityFormTime,
               value: _time,
-              errorMessage: _showErrors && !timeValid ? 'Elige una hora que aún no haya pasado' : null,
+              errorMessage: _showErrors && !timeValid ? l10n.activityFormTimeError : null,
               onChanged: (time) => setState(() => _time = time),
             ),
             RoutineSelectField<int>(
-              label: 'Duración',
+              label: l10n.activityFormDuration,
               options: _durations,
               selected: _duration,
-              optionLabel: (minutes) => '$minutes minutos',
+              optionLabel: l10n.routineMinutes,
               onSelect: (minutes) => setState(() => _duration = minutes),
             ),
             RoutinePrimaryButton(
-              text: 'Añadir al plan',
+              text: l10n.activityFormAdd,
               isLoading: widget.isSaving,
               onPressed: () {
                 setState(() => _showErrors = true);

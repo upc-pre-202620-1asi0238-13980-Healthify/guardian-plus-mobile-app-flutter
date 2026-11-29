@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/adherence.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 class ActivityState {
   const new({
@@ -19,7 +20,7 @@ class ActivityState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   final List<Reminder> todayReminders;
   final Adherence? weeklyAdherence;
   final DateTime now;
@@ -27,7 +28,7 @@ class ActivityState {
   // "+" swaps the plan for the "Nueva actividad" form, as in the prototype
   final bool isAdding;
   final bool isSaving;
-  final String? message;
+  final RoutineMessage? message;
 
   List<Reminder> get blocks {
     return todayReminders.where((reminder) => reminder.status.countsTowardsDay).toList()
@@ -44,14 +45,14 @@ class ActivityState {
   ActivityState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     List<Reminder>? todayReminders,
     ValueGetter<Adherence?>? weeklyAdherence,
     DateTime? now,
     ValueGetter<String?>? busyReminderId,
     bool? isAdding,
     bool? isSaving,
-    ValueGetter<String?>? message,
+    ValueGetter<RoutineMessage?>? message,
   }) {
     return ActivityState(
       isLoading: isLoading ?? this.isLoading,
