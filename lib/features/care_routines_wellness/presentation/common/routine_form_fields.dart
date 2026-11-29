@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/local_time.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// Small muted label above a form field, as in the prototype.
 class _FieldLabel extends StatelessWidget {
@@ -162,12 +163,8 @@ class RoutineTimeField extends StatelessWidget {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: value.hour, minute: value.minute),
-      confirmText: 'Aceptar',
-      cancelText: 'Cancelar',
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
+      builder: (context, child) =>
+          MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
     );
     if (picked != null) onChanged(LocalTime(hour: picked.hour, minute: picked.minute));
   }
@@ -208,8 +205,6 @@ class RoutineDateField extends StatelessWidget {
       initialDate: value,
       firstDate: minDate,
       lastDate: DateTime(minDate.year + 5, minDate.month, minDate.day),
-      confirmText: 'Aceptar',
-      cancelText: 'Cancelar',
     );
     if (picked != null) onChanged(picked);
   }
@@ -221,7 +216,11 @@ class RoutineDateField extends StatelessWidget {
       children: [
         _FieldLabel(label),
         const SizedBox(height: 7),
-        _PickerBox(value: formatFullDate(value), icon: Icons.calendar_today_outlined, onTap: () => _pick(context)),
+        _PickerBox(
+          value: formatFullDate(context.l10n, value),
+          icon: Icons.calendar_today_outlined,
+          onTap: () => _pick(context),
+        ),
       ],
     );
   }

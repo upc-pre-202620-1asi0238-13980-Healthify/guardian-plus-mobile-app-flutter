@@ -5,6 +5,7 @@ import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/health/health_page.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/live_vitals_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
+import 'package:guardian_plus_app/l10n/app_localizations.dart';
 
 import 'fake_platform.dart';
 
@@ -22,6 +23,9 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2600);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
+      locale: const Locale('es'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: GuardianTheme.light(),
       home: HealthPage(
         liveVitalsViewModel: getIt<LiveVitalsViewModel>(),

@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/a
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/appointment_form/appointment_form_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/appointments/appointments_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/appointments/appointments_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/hydration/hydration_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/hydration/hydration_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/inactivity/inactivity_page.dart';
@@ -41,16 +42,16 @@ Future<void> openRoutineCategory(BuildContext context, RoutineCategory category)
 }
 
 /// "Nueva toma". A form goes back to the list below it with the confirmation to show, or null if cancelled.
-Future<String?> openMedicationForm(BuildContext context) {
-  return Navigator.push<String>(
+Future<RoutineMessage?> openMedicationForm(BuildContext context) {
+  return Navigator.push<RoutineMessage>(
     context,
     MaterialPageRoute(builder: (context) => MedicationFormPage(viewModel: getIt<MedicationFormViewModel>())),
   );
 }
 
 /// "Nueva cita", with the confirmation to show, or null if cancelled.
-Future<String?> openAppointmentForm(BuildContext context) {
-  return Navigator.push<String>(
+Future<RoutineMessage?> openAppointmentForm(BuildContext context) {
+  return Navigator.push<RoutineMessage>(
     context,
     MaterialPageRoute(builder: (context) => AppointmentFormPage(viewModel: getIt<AppointmentFormViewModel>())),
   );
