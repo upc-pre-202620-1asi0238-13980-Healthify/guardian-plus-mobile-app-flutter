@@ -6,7 +6,6 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminde
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/schedule_reminder_request.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/appointment_form/appointment_form_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 
 /// "Nueva cita": schedules a medical appointment and its preventive notice.
 class AppointmentFormViewModel extends ChangeNotifier implements RoutineMessageSource {
@@ -26,7 +25,7 @@ class AppointmentFormViewModel extends ChangeNotifier implements RoutineMessageS
   bool _disposed = false;
 
   @override
-  String? get message => _state.errorMessage;
+  RoutineMessage? get message => _state.errorMessage;
 
   Future<void> save({
     required String specialty,
@@ -48,10 +47,12 @@ class AppointmentFormViewModel extends ChangeNotifier implements RoutineMessageS
       await scheduleReminder.execute(request);
       _emit(_state.copyWith(isSaving: false, saved: true));
     } catch (e) {
-      _emit(_state.copyWith(
-        isSaving: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo agendar la cita'),
-      ));
+      _emit(
+        _state.copyWith(
+          isSaving: false,
+          errorMessage: () => RoutineMessage.failure(e, RoutineNotice.scheduleAppointment),
+        ),
+      );
     }
   }
 

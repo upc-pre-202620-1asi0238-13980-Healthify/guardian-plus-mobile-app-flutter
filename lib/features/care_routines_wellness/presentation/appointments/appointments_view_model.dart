@@ -8,7 +8,6 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminde
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/appointments/appointments_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_day.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 
 /// "Citas médicas": the next appointment, the later ones and a way to schedule another.
 class AppointmentsViewModel extends ChangeNotifier implements RoutineMessageSource {
@@ -31,7 +30,7 @@ class AppointmentsViewModel extends ChangeNotifier implements RoutineMessageSour
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
@@ -44,16 +43,16 @@ class AppointmentsViewModel extends ChangeNotifier implements RoutineMessageSour
     _emit(_state.copyWith(cancellingId: () => appointment.id));
     try {
       await cancelReminder.execute(appointment.id);
-      _emit(_state.copyWith(message: () => 'Cita cancelada y recordatorios eliminados'));
+      _emit(_state.copyWith(message: () => const RoutineMessage(RoutineNotice.appointmentCancelled)));
       await _refresh();
     } catch (e) {
-      _emit(_state.copyWith(message: () => routineErrorMessage(e, 'No se pudo cancelar la cita')));
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.cancelAppointment)));
     }
     _emit(_state.copyWith(cancellingId: () => null));
   }
 
   /// An appointment scheduled on the form comes back as a message to confirm it, and changes the list.
-  Future<void> onFormResult(String message) async {
+  Future<void> onFormResult(RoutineMessage message) async {
     _emit(_state.copyWith(message: () => message));
     await _refresh();
   }
@@ -72,19 +71,23 @@ class AppointmentsViewModel extends ChangeNotifier implements RoutineMessageSour
         from: startOfDay,
         type: ReminderType.appointment,
       );
-      _emit(_state.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        errorMessage: () => null,
-        appointments: reminders.where((reminder) => reminder.status.isPending).toList()
-          ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime)),
-        now: DateTime.now(),
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          errorMessage: () => null,
+          appointments: reminders.where((reminder) => reminder.status.isPending).toList()
+            ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime)),
+          now: DateTime.now(),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudieron cargar las citas'),
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadAppointments),
+        ),
+      );
     }
   }
 
