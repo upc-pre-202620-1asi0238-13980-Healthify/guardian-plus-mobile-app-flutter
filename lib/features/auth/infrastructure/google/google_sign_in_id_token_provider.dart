@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:guardian_plus_app/features/auth/domain/google_id_token_provider.dart';
 
@@ -30,14 +31,26 @@ class GoogleSignInIdTokenProvider implements GoogleIdTokenProvider {
 
       return idToken;
     } on GoogleSignInException catch (error) {
+      debugPrint('Google sign-in failed: ${error.code} ${error.description}');
+
       switch (error.code) {
-        case GoogleSignInExceptionCode.canceled:
+        case GoogleSignInExceptionCode.canceled
+            when !_isRejectedAccount(error.description):
         case GoogleSignInExceptionCode.interrupted:
           throw const GoogleSignInCancelled();
         default:
           throw const GoogleSignInFailure();
       }
     }
+  }
+
+  // Credential Manager reports "[16] Account reauth failed" as a cancellation, although it comes after the user
+  // picked an account: Google rejected it, usually because no Android OAuth client matches this app's package
+  // name and signing certificate (SHA-1)
+  static bool _isRejectedAccount(String? description) {
+    return description != null &&
+        (description.contains('[16]') ||
+            description.toLowerCase().contains('reauth'));
   }
 
   // Done once; a failed attempt is retried on the next sign-in
