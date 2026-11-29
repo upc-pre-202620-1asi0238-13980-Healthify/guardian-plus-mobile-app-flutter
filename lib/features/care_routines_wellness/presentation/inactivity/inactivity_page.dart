@@ -14,6 +14,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/inactivity/inactivity_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/inactivity/inactivity_view_model.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // "Alertar después de" options of the prototype, inside the platform's 30–240 minutes
 const _thresholdOptions = [60, 90, 120];
@@ -39,10 +40,11 @@ class _InactivityPageState extends State<InactivityPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Inactividad',
-        subtitle: 'Detección de inmovilidad',
+        title: l10n.routineInactivityTitle,
+        subtitle: l10n.inactivitySubtitle,
         onBackPressed: () => Navigator.pop(context),
       ),
       body: RoutineMessageEffect(
@@ -54,7 +56,7 @@ class _InactivityPageState extends State<InactivityPage> {
             return switch (state) {
               InactivityState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
               InactivityState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
+                message: state.errorMessage,
                 onRetry: _viewModel.load,
               ),
               _ => ListView(
@@ -62,27 +64,25 @@ class _InactivityPageState extends State<InactivityPage> {
                 children: [
                   _ActivityStatusCard(monitor: state.monitor, now: state.now),
                   const SizedBox(height: 10),
-                  const RoutineSectionTitle(text: 'Vigilancia diurna'),
+                  RoutineSectionTitle(text: l10n.inactivityDaytimeWatch),
                   const SizedBox(height: 10),
                   _WatchSettingsCard(state: state, viewModel: _viewModel),
                   const SizedBox(height: 10),
                   RoutineBanner(
                     icon: Icons.warning_amber_rounded,
-                    title: '¿Qué ocurre al llegar a ${state.thresholdMinutes} min?',
-                    message:
-                        'Recibirás un aviso preventivo para verificar el estado de '
-                        '${_viewModel.careRecipientFirstName}.',
+                    title: l10n.inactivityThresholdTitle(state.thresholdMinutes),
+                    message: l10n.inactivityThresholdMessage(_viewModel.careRecipientFirstName),
                     tone: RoutineTone.orange,
                   ),
                   const SizedBox(height: 10),
-                  const RoutineBanner(
+                  RoutineBanner(
                     icon: Icons.directions_walk,
-                    title: 'Reinicio automático',
-                    message: 'Al detectar marcha o desplazamiento, el contador vuelve a cero sin generar alarma.',
+                    title: l10n.inactivityAutoResetTitle,
+                    message: l10n.inactivityAutoResetMessage,
                     tone: RoutineTone.mint,
                   ),
                   const SizedBox(height: 10),
-                  const RoutineSectionTitle(text: 'Actividad reciente'),
+                  RoutineSectionTitle(text: l10n.inactivityRecentActivity),
                   const SizedBox(height: 10),
                   _RecentActivityCard(entries: state.recentActivity),
                 ],
@@ -104,6 +104,7 @@ class _ActivityStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final monitor = this.monitor;
@@ -119,20 +120,21 @@ class _ActivityStatusCard extends StatelessWidget {
     final inactivitySince = monitor?.inactivitySince;
 
     final title = monitor == null
-        ? 'Sin datos de la pulsera'
+        ? l10n.routineInactivityNoData
         : inactive
-        ? 'Inactividad prolongada'
-        : 'Actividad normal';
+        ? l10n.inactivityProlonged
+        : l10n.inactivityNormal;
     final String detail;
     if (monitor == null) {
-      detail = 'La vigilancia empezará con los primeros datos de actividad.';
+      detail = l10n.inactivityNoDataDetail;
     } else if (inactive && inactivitySince != null) {
-      detail = 'Sin movimiento desde las ${formatClockTime(inactivitySince)}.';
+      detail = l10n.inactivitySinceDetail(formatClockTime(inactivitySince));
     } else if (lastMovementAt != null) {
-      final ago = relativeTime(lastMovementAt, now);
-      detail = 'Último movimiento detectado ${ago[0].toLowerCase()}${ago.substring(1)}.';
+      // "Hace 3 min" inside a sentence: "Último movimiento detectado hace 3 min."
+      final ago = relativeTime(l10n, lastMovementAt, now);
+      detail = l10n.inactivityLastMovement('${ago[0].toLowerCase()}${ago.substring(1)}');
     } else {
-      detail = 'Aún no se detectó movimiento.';
+      detail = l10n.inactivityNoMovementYet;
     }
 
     return Container(
@@ -152,7 +154,7 @@ class _ActivityStatusCard extends StatelessWidget {
               children: [
                 if (monitor != null)
                   RoutineChip(
-                    text: inactive ? 'Sin movimiento' : 'En movimiento',
+                    text: inactive ? l10n.inactivityChipStill : l10n.inactivityChipMoving,
                     container: content.withValues(alpha: 0.18),
                     content: content,
                   ),
@@ -178,6 +180,7 @@ class _WatchSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final monitor = state.monitor;
     final watchStart = monitor?.watchHoursStart;
     final watchEnd = monitor?.watchHoursEnd;
@@ -186,21 +189,21 @@ class _WatchSettingsCard extends StatelessWidget {
     return RoutineSettingsCard(
       children: [
         RoutineSwitchRow(
-          title: 'Detección activa',
+          title: l10n.inactivityDetectionOn,
           detail: watchStart != null && watchEnd != null
-              ? 'Durante la jornada de ${formatTimeOfDay(watchStart)} a ${formatTimeOfDay(watchEnd)}'
-              : 'Fuera de las horas de sueño',
+              ? l10n.inactivityWatchHours(formatTimeOfDay(watchStart), formatTimeOfDay(watchEnd))
+              : l10n.inactivityWatchOutsideSleep,
           value: state.detectionEnabled,
           enabled: enabled,
           onChanged: viewModel.setDetectionEnabled,
         ),
         RoutineSelectField<int>(
           padding: routineSettingsRowPadding,
-          label: 'Alertar después de',
+          label: l10n.inactivityAlertAfter,
           // A threshold set elsewhere (e.g. 45 through the API) still shows as selected
           options: ({..._thresholdOptions, state.thresholdMinutes}.toList()..sort()),
           selected: state.thresholdMinutes,
-          optionLabel: (minutes) => '$minutes minutos',
+          optionLabel: l10n.routineMinutes,
           enabled: enabled && state.detectionEnabled,
           onSelect: viewModel.setThreshold,
         ),
@@ -238,9 +241,9 @@ class _InactivityCounter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('CONTADOR ACTUAL', style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+          Text(context.l10n.inactivityCounterLabel, style: text.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
           Text(counter, style: routineMetricStyle.copyWith(color: colors.onSurface)),
-          Text('minutos sin movimiento', style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          Text(context.l10n.inactivityCounterUnit, style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
         ],
       ),
     );
@@ -259,7 +262,7 @@ class _RecentActivityCard extends StatelessWidget {
       children: [
         if (entries.isEmpty)
           Text(
-            'Sin actividad registrada todavía.',
+            context.l10n.inactivityNoActivityYet,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         for (final (index, entry) in entries.indexed) ...[
@@ -279,6 +282,7 @@ class _EventRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final time = formatClockTime(entry.occurredAt);
@@ -287,24 +291,18 @@ class _EventRow extends StatelessWidget {
 
     final (title, detail, dot) = switch (entry.type) {
       ActivityLogEntryType.movementDetected => (
-        'Movimiento detectado',
-        '$time · Contador reiniciado a cero',
+        l10n.inactivityEventMovement,
+        l10n.inactivityEventMovementDetail(time),
         colors.primary,
       ),
       ActivityLogEntryType.walkDetected => (
-        'Caminata detectada',
-        durationMinutes != null
-            ? plural(
-                durationMinutes,
-                '$time · $durationMinutes minuto de actividad',
-                '$time · $durationMinutes minutos de actividad',
-              )
-            : time,
+        l10n.inactivityEventWalk,
+        durationMinutes != null ? l10n.inactivityEventWalkDetail(time, durationMinutes) : time,
         colors.primary,
       ),
       ActivityLogEntryType.prolongedInactivityDetected => (
-        'Inactividad prolongada',
-        inactiveMinutes != null ? '$time · ${inactiveMinutes.round()} minutos sin movimiento' : time,
+        l10n.inactivityProlonged,
+        inactiveMinutes != null ? l10n.inactivityEventInactivityDetail(time, inactiveMinutes.round()) : time,
         colors.tertiary,
       ),
     };
@@ -321,7 +319,9 @@ class _EventRow extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: dot.withValues(alpha: 0.2), width: 4),
             ),
-            child: DecoratedBox(decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

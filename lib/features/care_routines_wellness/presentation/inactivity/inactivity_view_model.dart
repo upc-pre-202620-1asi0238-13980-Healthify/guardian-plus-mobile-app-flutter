@@ -45,7 +45,7 @@ class InactivityViewModel extends ChangeNotifier implements RoutineMessageSource
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
@@ -74,34 +74,39 @@ class InactivityViewModel extends ChangeNotifier implements RoutineMessageSource
       );
       _emit(_state.withMonitor(monitor).copyWith(isSaving: false));
     } catch (e) {
-      _emit(_state.copyWith(
-        detectionEnabled: previous.detectionEnabled,
-        thresholdMinutes: previous.thresholdMinutes,
-        isSaving: false,
-        message: () => routineErrorMessage(e, 'No se pudo guardar la detección de inactividad'),
-      ));
+      _emit(
+        _state.copyWith(
+          detectionEnabled: previous.detectionEnabled,
+          thresholdMinutes: previous.thresholdMinutes,
+          isSaving: false,
+          message: () => RoutineMessage.failure(e, RoutineNotice.saveInactivity),
+        ),
+      );
     }
   }
 
   Future<void> _refresh() async {
     final personUnderCareId = _careContext.careRecipientProfileId;
-    final log = orNullOnError(getActivityLog.execute(personUnderCareId: personUnderCareId, limit: _recentActivityLimit));
+    final log = orNullOnError(
+      getActivityLog.execute(personUnderCareId: personUnderCareId, limit: _recentActivityLimit),
+    );
     try {
       final monitor = await getActivityMonitor.execute(personUnderCareId);
       final recentActivity = await log ?? const [];
       final updated = monitor != null ? _state.withMonitor(monitor) : _state;
-      _emit(updated.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        errorMessage: () => null,
-        recentActivity: recentActivity,
-        now: DateTime.now(),
-      ));
+      _emit(
+        updated.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          errorMessage: () => null,
+          recentActivity: recentActivity,
+          now: DateTime.now(),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar la actividad'),
-      ));
+      _emit(
+        _state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadInactivity)),
+      );
     }
   }
 

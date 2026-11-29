@@ -13,6 +13,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/hydration/hydration_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/hydration/hydration_view_model.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // "Meta diaria de agua" and "Intervalo" options of the prototype, inside the platform's 1–20 and 1–12
 const _goalOptions = [4, 5, 6, 7, 8, 9, 10];
@@ -39,10 +40,11 @@ class _HydrationPageState extends State<HydrationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Hidratación',
-        subtitle: 'Recordatorios periódicos',
+        title: l10n.routineHydrationTitle,
+        subtitle: l10n.hydrationSubtitle,
         onBackPressed: () => Navigator.pop(context),
       ),
       body: RoutineMessageEffect(
@@ -54,7 +56,7 @@ class _HydrationPageState extends State<HydrationPage> {
             return switch (state) {
               HydrationState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
               HydrationState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
+                message: state.errorMessage,
                 onRetry: _viewModel.load,
               ),
               _ => ListView(
@@ -62,15 +64,15 @@ class _HydrationPageState extends State<HydrationPage> {
                 children: [
                   _HydrationHeroCard(plan: state.plan, goal: state.settings.dailyGoalGlasses),
                   const SizedBox(height: 10),
-                  const RoutineSectionTitle(text: 'Configuración'),
+                  RoutineSectionTitle(text: l10n.hydrationSettings),
                   const SizedBox(height: 10),
                   _HydrationSettingsCard(state: state, viewModel: _viewModel),
                   if (state.settings.respectSleepWindow) ...[
                     const SizedBox(height: 10),
-                    const RoutineBanner(
+                    RoutineBanner(
                       icon: Icons.bedtime_outlined,
-                      title: 'Modo descanso configurado',
-                      message: 'Los ciclos que venzan durante la noche se omitirán automáticamente.',
+                      title: l10n.hydrationRestModeTitle,
+                      message: l10n.hydrationRestModeMessage,
                       tone: RoutineTone.mint,
                     ),
                   ],
@@ -93,6 +95,7 @@ class _HydrationHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final plan = this.plan;
@@ -101,12 +104,12 @@ class _HydrationHeroCard extends StatelessWidget {
     final nextReminderAt = plan?.nextReminderAt;
 
     final status = plan == null
-        ? 'Configura el plan para empezar los recordatorios'
+        ? l10n.hydrationStatusNoPlan
         : !plan.active
-        ? 'Recordatorios en pausa'
+        ? l10n.hydrationStatusPaused
         : nextReminderAt != null
-        ? 'Próximo recordatorio a las ${formatClockTime(nextReminderAt)}'
-        : 'Sin recordatorios pendientes hoy';
+        ? l10n.hydrationStatusNextAt(formatClockTime(nextReminderAt))
+        : l10n.hydrationStatusNoneLeft;
 
     return RoutineCard(
       children: [
@@ -118,9 +121,9 @@ class _HydrationHeroCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('META DE HOY', style: dataLabelStyle.copyWith(color: colors.onSurfaceVariant)),
+                  Text(l10n.hydrationTodayGoal, style: dataLabelStyle.copyWith(color: colors.onSurfaceVariant)),
                   Text(
-                    remaining > 0 ? plural(remaining, 'Falta $remaining vaso', 'Faltan $remaining vasos') : 'Meta completada',
+                    remaining > 0 ? l10n.hydrationGlassesLeft(remaining) : l10n.hydrationGoalReached,
                     style: text.titleMedium?.copyWith(color: colors.onSurface),
                   ),
                   Text(status, style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
@@ -168,7 +171,7 @@ class _WaterRing extends StatelessWidget {
             ),
           ),
           Text(
-            plural(goal, 'de $goal vaso', 'de $goal vasos'),
+            context.l10n.hydrationOfGoal(goal),
             style: text.labelSmall?.copyWith(fontWeight: FontWeight.w400, fontSize: 9, color: colors.primary),
           ),
         ],
@@ -185,6 +188,7 @@ class _HydrationSettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final settings = state.settings;
     final enabled = !state.isSaving;
     final sleepStart = state.plan?.sleepWindowStart;
@@ -193,36 +197,36 @@ class _HydrationSettingsCard extends StatelessWidget {
     return RoutineSettingsCard(
       children: [
         RoutineSwitchRow(
-          title: 'Recordatorios activos',
-          detail: 'Avisar cada ${settings.intervalHours * 60} min',
+          title: l10n.hydrationRemindersActive,
+          detail: l10n.hydrationNotifyEvery(settings.intervalHours * 60),
           value: settings.active,
           enabled: enabled,
           onChanged: viewModel.setActive,
         ),
         RoutineSelectField<int>(
           padding: routineSettingsRowPadding,
-          label: 'Meta diaria de agua',
+          label: l10n.hydrationDailyGoal,
           // A goal set elsewhere (e.g. 12 through the API) still shows as selected
           options: ({..._goalOptions, settings.dailyGoalGlasses}.toList()..sort()),
           selected: settings.dailyGoalGlasses,
-          optionLabel: (glasses) => plural(glasses, '$glasses vaso', '$glasses vasos'),
+          optionLabel: l10n.hydrationGlasses,
           enabled: enabled,
           onSelect: viewModel.setDailyGoal,
         ),
         RoutineSelectField<int>(
           padding: routineSettingsRowPadding,
-          label: 'Intervalo',
+          label: l10n.hydrationInterval,
           options: ({..._intervalOptions, settings.intervalHours}.toList()..sort()),
           selected: settings.intervalHours,
-          optionLabel: hydrationIntervalLabel,
+          optionLabel: (hours) => hydrationIntervalLabel(l10n, hours),
           enabled: enabled,
           onSelect: viewModel.setInterval,
         ),
         RoutineSwitchRow(
-          title: 'Respetar horas de sueño',
+          title: l10n.hydrationRespectSleep,
           detail: sleepStart != null && sleepEnd != null
-              ? 'No emitir avisos de ${formatTimeOfDay(sleepStart)} a ${formatTimeOfDay(sleepEnd)}'
-              : 'No emitir avisos durante la noche',
+              ? l10n.hydrationSleepWindow(formatTimeOfDay(sleepStart), formatTimeOfDay(sleepEnd))
+              : l10n.hydrationSleepWindowUnknown,
           value: settings.respectSleepWindow,
           enabled: enabled,
           onChanged: viewModel.setRespectSleepWindow,

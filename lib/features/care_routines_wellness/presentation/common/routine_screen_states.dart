@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:guardian_plus_app/core/network/api_exception.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// Spinner of the very first load; refreshes keep the old data on screen.
 class RoutineLoadingState extends StatelessWidget {
@@ -14,7 +15,8 @@ class RoutineLoadingState extends StatelessWidget {
 
 /// Why the screen could not load, with a way to try again.
 class RoutineErrorState extends StatelessWidget {
-  final String message;
+  // Null only if the screen failed without saying why; the retry button still shows
+  final RoutineMessage? message;
   final VoidCallback onRetry;
 
   const new({super.key, required this.message, required this.onRetry});
@@ -37,12 +39,12 @@ class RoutineErrorState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                message,
+                message?.text(context.l10n) ?? '',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurface),
               ),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: onRetry, child: const Text('Reintentar')),
+              OutlinedButton(onPressed: onRetry, child: Text(context.l10n.commonRetry)),
             ],
           ),
         ),
@@ -102,12 +104,6 @@ class RoutineEmptyState extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The message of a failed request (the platform's own when it gave one), or [fallback] for anything else,
-/// such as an answer the app cannot read.
-String routineErrorMessage(Object error, String fallback) {
-  return error is ApiException ? error.message : fallback;
 }
 
 /// A section that is not essential to the screen: when it fails, it stays empty instead of failing the rest.

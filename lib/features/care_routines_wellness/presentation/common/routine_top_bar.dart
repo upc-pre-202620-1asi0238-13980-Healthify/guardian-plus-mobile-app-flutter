@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// Top bar of every routine screen: back button, title, subtitle and an optional trailing element
 /// (the "+" of Medicación and Citas, or the state badge of Sueño).
@@ -33,7 +34,7 @@ class RoutineTopBar extends StatelessWidget implements PreferredSizeWidget {
                 children: [
                   IconButton.outlined(
                     onPressed: onBackPressed,
-                    tooltip: 'Volver',
+                    tooltip: context.l10n.commonBack,
                     icon: const Icon(Icons.chevron_left),
                     style: IconButton.styleFrom(side: BorderSide(color: colors.outline)),
                   ),

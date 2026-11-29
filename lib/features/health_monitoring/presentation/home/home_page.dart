@@ -21,6 +21,7 @@ import 'package:guardian_plus_app/features/mobility_geofencing/presentation/call
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/call/call_view_model.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_page.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// "Inicio" tab: how the care recipient is doing right now. Only reads live vitals, so no view model of its own.
 class HomePage extends StatefulWidget {
@@ -210,7 +211,7 @@ class _HomeContent extends StatelessWidget {
           careRecipientFirstName: state.careRecipientFirstName,
           allWithinRange: state.allWithinRange,
           hasLiveSignal: state.hasLiveSignal,
-          updatedText: relativeTime(vitals.retrievedAt, state.now),
+          updatedText: relativeTime(context.l10n, vitals.retrievedAt, state.now),
           hasWristband: state.hasWristband,
           onLinkWristbandTap: onLinkWristbandTap,
           onWristbandTap: onWristbandTap,

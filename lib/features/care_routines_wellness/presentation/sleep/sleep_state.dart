@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/sleep_cycle_record.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 class SleepState {
   const new({
@@ -12,7 +13,7 @@ class SleepState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   // Nights of the last week, most recent first
   final List<SleepCycleRecord> nights;
   final DateTime now;
@@ -23,7 +24,7 @@ class SleepState {
   SleepState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     List<SleepCycleRecord>? nights,
     DateTime? now,
   }) {

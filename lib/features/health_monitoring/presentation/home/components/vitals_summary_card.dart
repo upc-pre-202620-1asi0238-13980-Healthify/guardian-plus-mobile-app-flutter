@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/health_monitoring/domain/live_vital_s
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_type.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/reading_badge.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/vital_signs_labels.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // The live endpoint returns one value per type, not a series, so the bars next to the heart rate are decorative
 const _decorativeBarHeights = [14.0, 20.0, 12.0, 24.0, 18.0, 30.0, 16.0, 22.0, 26.0, 18.0];
@@ -148,7 +149,7 @@ class _HeartRateBlock extends StatelessWidget {
                 ReadingBadge(withinRange: !outOfRange, long: true),
                 const Spacer(),
                 Text(
-                  relativeTime(reading.measuredAt, now),
+                  relativeTime(context.l10n, reading.measuredAt, now),
                   style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ],

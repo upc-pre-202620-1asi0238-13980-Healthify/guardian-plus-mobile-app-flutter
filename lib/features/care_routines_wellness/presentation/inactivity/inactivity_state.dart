@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/activity_log_entry.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/activity_monitor.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 class InactivityState {
   const new({
@@ -20,7 +21,7 @@ class InactivityState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   // Null until the wristband reports activity or detection is configured
   final ActivityMonitor? monitor;
   final bool detectionEnabled;
@@ -28,7 +29,7 @@ class InactivityState {
   final List<ActivityLogEntry> recentActivity;
   final DateTime now;
   final bool isSaving;
-  final String? message;
+  final RoutineMessage? message;
 
   InactivityState withMonitor(ActivityMonitor monitor) {
     return copyWith(
@@ -42,14 +43,14 @@ class InactivityState {
   InactivityState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     ValueGetter<ActivityMonitor?>? monitor,
     bool? detectionEnabled,
     int? thresholdMinutes,
     List<ActivityLogEntry>? recentActivity,
     DateTime? now,
     bool? isSaving,
-    ValueGetter<String?>? message,
+    ValueGetter<RoutineMessage?>? message,
   }) {
     return InactivityState(
       isLoading: isLoading ?? this.isLoading,

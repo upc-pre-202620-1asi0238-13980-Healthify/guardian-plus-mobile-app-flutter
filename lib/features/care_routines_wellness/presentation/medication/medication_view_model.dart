@@ -50,7 +50,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
@@ -61,7 +61,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
   Future<void> confirmDose(Reminder reminder) {
     return _runOnDose(reminder, () async {
       await confirmReminder.execute(reminder.id);
-      return 'Dosis registrada como administrada';
+      return const RoutineMessage(RoutineNotice.doseConfirmed);
     });
   }
 
@@ -69,12 +69,12 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
   Future<void> markDoseAsMissed(Reminder reminder) {
     return _runOnDose(reminder, () async {
       await markReminderAsMissed.execute(reminder.id);
-      return 'Omisión revisada';
+      return const RoutineMessage(RoutineNotice.doseReviewed);
     });
   }
 
   /// A dose scheduled on the form comes back as a message to confirm it, and changes the day.
-  Future<void> onFormResult(String message) async {
+  Future<void> onFormResult(RoutineMessage message) async {
     _emit(_state.copyWith(message: () => message));
     await _refresh();
   }
@@ -84,7 +84,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
     _emit(_state.copyWith(message: () => null));
   }
 
-  Future<void> _runOnDose(Reminder reminder, Future<String> Function() action) async {
+  Future<void> _runOnDose(Reminder reminder, Future<RoutineMessage> Function() action) async {
     if (_state.busyReminderId != null) return;
     _emit(_state.copyWith(busyReminderId: () => reminder.id));
     try {
@@ -92,7 +92,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
       _emit(_state.copyWith(message: () => message));
       await _refresh();
     } catch (e) {
-      _emit(_state.copyWith(message: () => routineErrorMessage(e, 'No se pudo actualizar la toma')));
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.updateDose)));
     }
     _emit(_state.copyWith(busyReminderId: () => null));
   }
@@ -119,19 +119,20 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
         type: ReminderType.medication,
       );
       final weeklyAdherence = await adherence;
-      _emit(_state.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        errorMessage: () => null,
-        todayReminders: reminders,
-        weeklyAdherence: () => weeklyAdherence,
-        now: DateTime.now(),
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          errorMessage: () => null,
+          todayReminders: reminders,
+          weeklyAdherence: () => weeklyAdherence,
+          now: DateTime.now(),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar la medicación'),
-      ));
+      _emit(
+        _state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadMedication)),
+      );
     }
   }
 

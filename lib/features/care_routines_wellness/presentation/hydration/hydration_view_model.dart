@@ -4,7 +4,6 @@ import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/configure_hydration_plan_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_hydration_plan_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/hydration/hydration_state.dart';
 
 /// "Hidratación": today's glasses against the goal and the plan of periodic reminders.
@@ -26,23 +25,24 @@ class HydrationViewModel extends ChangeNotifier implements RoutineMessageSource 
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
     try {
       final plan = await getHydrationPlan.execute(_careContext.careRecipientProfileId);
-      _emit(_state.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        plan: () => plan,
-        settings: plan != null ? HydrationSettings.of(plan) : HydrationSettings.defaults,
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          plan: () => plan,
+          settings: plan != null ? HydrationSettings.of(plan) : HydrationSettings.defaults,
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar la hidratación'),
-      ));
+      _emit(
+        _state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadHydration)),
+      );
     }
   }
 
@@ -76,11 +76,13 @@ class HydrationViewModel extends ChangeNotifier implements RoutineMessageSource 
       );
       _emit(_state.copyWith(plan: () => plan, settings: HydrationSettings.of(plan), isSaving: false));
     } catch (e) {
-      _emit(_state.copyWith(
-        settings: previous,
-        isSaving: false,
-        message: () => routineErrorMessage(e, 'No se pudo guardar el plan de hidratación'),
-      ));
+      _emit(
+        _state.copyWith(
+          settings: previous,
+          isSaving: false,
+          message: () => RoutineMessage.failure(e, RoutineNotice.saveHydration),
+        ),
+      );
     }
   }
 

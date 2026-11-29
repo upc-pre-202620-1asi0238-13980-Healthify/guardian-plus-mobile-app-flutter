@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routine_category.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// One row of "Todas las rutinas": tinted icon, name, today's summary and an optional badge.
 class RoutineCategoryCard extends StatelessWidget {
@@ -20,7 +21,10 @@ class RoutineCategoryCard extends StatelessWidget {
 
     return Material(
       color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.outline)),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.outline),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: radius,
@@ -43,7 +47,10 @@ class RoutineCategoryCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(category.title, style: text.titleSmall?.copyWith(color: colors.onSurface)),
+                          child: Text(
+                            category.title(context.l10n),
+                            style: text.titleSmall?.copyWith(color: colors.onSurface),
+                          ),
                         ),
                         if (summary.badge != null) ...[
                           const SizedBox(width: 8),

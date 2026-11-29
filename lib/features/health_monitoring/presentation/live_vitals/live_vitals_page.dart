@@ -10,6 +10,7 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/live_v
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/components/sync_status_card.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/components/vital_tile.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/live_vitals_view_model.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // Enough to show the shape of the last minutes without crowding the card
 const _sparklinePoints = 40;
@@ -87,7 +88,7 @@ class _HeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const type = VitalSignType.hr;
     final reading = state.vitals![type]!;
-    final lastReading = lowercaseFirst(relativeTime(reading.measuredAt, state.now));
+    final lastReading = lowercaseFirst(relativeTime(context.l10n, reading.measuredAt, state.now));
     final today = state.todayValues(type);
     final trend = state.trend(type);
     final sparkline = today.length > _sparklinePoints ? today.sublist(today.length - _sparklinePoints) : today;
@@ -123,7 +124,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final reading = state.vitals?[type];
     final trend = state.trend(type)?.label;
-    final time = reading != null ? lowercaseFirst(relativeTime(reading.measuredAt, state.now)) : null;
+    final time = reading != null ? lowercaseFirst(relativeTime(context.l10n, reading.measuredAt, state.now)) : null;
     final caption = [?trend, ?time].join(' · ');
 
     return VitalTile(

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/hydration_plan.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 /// What the settings show; before the first plan exists, the defaults the first change will create.
 class HydrationSettings {
@@ -15,6 +16,8 @@ class HydrationSettings {
     required this.respectSleepWindow,
   });
 
+  // The platform has no default plan (404 until the first configuration) and the API does not suggest one, so
+  // these are the prototype's values: paused until the family turns it on. Once a plan exists, its values rule.
   static const defaults = HydrationSettings(
     active: false,
     dailyGoalGlasses: 6,
@@ -54,22 +57,22 @@ class HydrationState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   // Null while the family has not configured a plan yet
   final HydrationPlan? plan;
   final HydrationSettings settings;
   final bool isSaving;
-  final String? message;
+  final RoutineMessage? message;
 
   // Nullable fields take a function, so copyWith can also set them back to null
   HydrationState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     ValueGetter<HydrationPlan?>? plan,
     HydrationSettings? settings,
     bool? isSaving,
-    ValueGetter<String?>? message,
+    ValueGetter<RoutineMessage?>? message,
   }) {
     return HydrationState(
       isLoading: isLoading ?? this.isLoading,

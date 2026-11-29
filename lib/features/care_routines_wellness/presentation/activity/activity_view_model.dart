@@ -49,7 +49,7 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
   bool _disposed = false;
 
   @override
-  String? get message => _state.message;
+  RoutineMessage? get message => _state.message;
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
@@ -79,13 +79,16 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
     );
     try {
       await scheduleReminder.execute(request);
-      _emit(_state.copyWith(isSaving: false, isAdding: false, message: () => 'Actividad añadida al plan de hoy'));
+      _emit(
+        _state.copyWith(
+          isSaving: false,
+          isAdding: false,
+          message: () => const RoutineMessage(RoutineNotice.activityAdded),
+        ),
+      );
       await _refresh();
     } catch (e) {
-      _emit(_state.copyWith(
-        isSaving: false,
-        message: () => routineErrorMessage(e, 'No se pudo añadir la actividad'),
-      ));
+      _emit(_state.copyWith(isSaving: false, message: () => RoutineMessage.failure(e, RoutineNotice.addActivity)));
     }
   }
 
@@ -95,10 +98,10 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
     _emit(_state.copyWith(busyReminderId: () => reminder.id));
     try {
       await confirmReminder.execute(reminder.id);
-      _emit(_state.copyWith(message: () => 'Actividad completada. Adherencia actualizada'));
+      _emit(_state.copyWith(message: () => const RoutineMessage(RoutineNotice.activityCompleted)));
       await _refresh();
     } catch (e) {
-      _emit(_state.copyWith(message: () => routineErrorMessage(e, 'No se pudo registrar la actividad')));
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.completeActivity)));
     }
     _emit(_state.copyWith(busyReminderId: () => null));
   }
@@ -130,19 +133,20 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
         type: ReminderType.physicalActivity,
       );
       final weeklyAdherence = await adherence;
-      _emit(_state.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        errorMessage: () => null,
-        todayReminders: reminders,
-        weeklyAdherence: () => weeklyAdherence,
-        now: DateTime.now(),
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          errorMessage: () => null,
+          todayReminders: reminders,
+          weeklyAdherence: () => weeklyAdherence,
+          now: DateTime.now(),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo cargar la actividad'),
-      ));
+      _emit(
+        _state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadActivity)),
+      );
     }
   }
 

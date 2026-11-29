@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/care_routine_policies.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/local_time.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/recurrence_frequency.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_banner.dart';
@@ -8,15 +9,31 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication_form/medication_form_view_model.dart';
+import 'package:guardian_plus_app/l10n/app_localizations.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // Same limit as the platform's ScheduleReminderResource
 const _maxTextLength = 255;
 
 const _frequencies = [RecurrenceFrequency.daily, RecurrenceFrequency.weekly, RecurrenceFrequency.once];
 
-// Indications of the prototype, plus none
-const _noInstructions = 'Sin indicaciones';
-const _instructionOptions = ['Después del almuerzo', 'Antes de comer', 'Con alimentos', 'En ayunas', _noInstructions];
+/// Indications of the prototype, plus none. The platform keeps them as free text, so the label in the user's
+/// language is what is sent.
+enum _Instruction {
+  afterLunch,
+  beforeMeals,
+  withFood,
+  fasting,
+  none;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    _Instruction.none => l10n.medicationFormInstructionNone,
+    _Instruction.afterLunch => l10n.medicationFormInstructionAfterLunch,
+    _Instruction.beforeMeals => l10n.medicationFormInstructionBeforeMeals,
+    _Instruction.withFood => l10n.medicationFormInstructionWithFood,
+    _Instruction.fasting => l10n.medicationFormInstructionFasting,
+  };
+}
 
 /// "Nueva toma". Goes back with the confirmation to show once the platform scheduled the dose.
 class MedicationFormPage extends StatefulWidget {
@@ -37,7 +54,8 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
   RecurrenceFrequency _frequency = RecurrenceFrequency.daily;
   Set<int> _days = {};
   LocalTime _time = const LocalTime(hour: 8, minute: 0);
-  String _instruction = _instructionOptions.first;
+  // Nothing is sent unless the family picks an indication
+  _Instruction _instruction = _Instruction.none;
   // Errors only show after the first attempt, so an empty form does not start in red
   bool _showErrors = false;
 
@@ -62,7 +80,7 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
   void _goBackWhenSaved() {
     final savedTime = _viewModel.state.savedTime;
     if (savedTime == null || !mounted) return;
-    Navigator.pop(context, 'Recordatorio programado para las ${formatTimeOfDay(savedTime)}');
+    Navigator.pop(context, RoutineMessage(RoutineNotice.doseScheduled, time: formatTimeOfDay(savedTime)));
   }
 
   void _save() {
@@ -74,16 +92,17 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
       frequency: _frequency,
       days: _days,
       time: _time,
-      instructions: _instruction == _noInstructions ? null : _instruction,
+      instructions: _instruction == _Instruction.none ? null : _instruction.label(context.l10n),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Nueva toma',
-        subtitle: 'Programa un medicamento',
+        title: l10n.medicationNewDose,
+        subtitle: l10n.medicationFormSubtitle,
         onBackPressed: () => Navigator.pop(context),
       ),
       body: RoutineMessageEffect(
@@ -91,34 +110,34 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
         child: ListenableBuilder(
           listenable: _viewModel,
           builder: (context, child) => RoutineFormBody(
-            saveLabel: 'Guardar recordatorio',
+            saveLabel: l10n.medicationFormSave,
             isSaving: _viewModel.state.isSaving,
             onSave: _save,
             children: [
               RoutineFormSection(
-                title: 'Medicamento',
+                title: l10n.medicationFormMedicationSection,
                 children: [
                   RoutineTextField(
-                    label: 'Nombre',
+                    label: l10n.medicationFormName,
                     value: _name,
                     onChanged: (value) => setState(() => _name = value),
-                    placeholder: 'Ej. Losartán',
-                    errorMessage: _showErrors && !_nameValid ? 'Escribe el nombre del medicamento' : null,
+                    placeholder: l10n.medicationFormNameHint,
+                    errorMessage: _showErrors && !_nameValid ? l10n.medicationFormNameError : null,
                     maxLength: _maxTextLength,
                     capitalization: TextCapitalization.words,
                   ),
                   RoutineTextField(
-                    label: 'Dosis',
+                    label: l10n.medicationFormDosage,
                     value: _dosage,
                     onChanged: (value) => _dosage = value,
-                    placeholder: 'Ej. 50 mg',
+                    placeholder: l10n.medicationFormDosageHint,
                     maxLength: _maxTextLength,
                   ),
                   RoutineSelectField<RecurrenceFrequency>(
-                    label: 'Frecuencia',
+                    label: l10n.medicationFormFrequency,
                     options: _frequencies,
                     selected: _frequency,
-                    optionLabel: _frequencyLabel,
+                    optionLabel: (frequency) => _frequencyLabel(l10n, frequency),
                     onSelect: (frequency) => setState(() => _frequency = frequency),
                   ),
                   if (_frequency == RecurrenceFrequency.weekly)
@@ -132,28 +151,28 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
                 ],
               ),
               RoutineFormSection(
-                title: 'Horario',
+                title: l10n.medicationFormScheduleSection,
                 children: [
                   RoutineTimeField(
-                    label: 'Hora de la toma',
+                    label: l10n.medicationFormTime,
                     value: _time,
                     onChanged: (time) => setState(() => _time = time),
                   ),
-                  RoutineSelectField<String>(
-                    label: 'Indicaciones',
-                    options: _instructionOptions,
+                  RoutineSelectField<_Instruction>(
+                    label: l10n.medicationFormInstructions,
+                    options: _Instruction.values,
                     selected: _instruction,
-                    optionLabel: (option) => option,
+                    optionLabel: (option) => option.label(l10n),
                     onSelect: (option) => setState(() => _instruction = option),
                   ),
                 ],
               ),
-              const RoutineFormSection(
-                title: 'Aviso en la pulsera',
+              RoutineFormSection(
+                title: l10n.medicationFormWristbandSection,
                 children: [
                   RoutineInfoLine(
                     icon: Icons.schedule,
-                    text: 'Si no se confirma en 10 min, se repetirá el aviso y recibirás una notificación.',
+                    text: l10n.medicationFormReissueInfo(CareRoutinePolicies.reminderReissueTolerance.inMinutes),
                   ),
                 ],
               ),
@@ -165,11 +184,11 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
   }
 }
 
-String _frequencyLabel(RecurrenceFrequency frequency) {
+String _frequencyLabel(AppLocalizations l10n, RecurrenceFrequency frequency) {
   return switch (frequency) {
-    RecurrenceFrequency.daily => 'Todos los días',
-    RecurrenceFrequency.weekly => 'Días específicos',
-    RecurrenceFrequency.once => 'Una sola vez',
+    RecurrenceFrequency.daily => l10n.medicationFormFrequencyDaily,
+    RecurrenceFrequency.weekly => l10n.medicationFormFrequencyWeekly,
+    RecurrenceFrequency.once => l10n.medicationFormFrequencyOnce,
   };
 }
 
@@ -195,7 +214,7 @@ class _WeekdayPicker extends StatelessWidget {
               FilterChip(
                 selected: selected.contains(day),
                 onSelected: (_) => onToggle(day),
-                label: Text(weekdayInitial(day)),
+                label: Text(weekdayInitial(context.l10n, day)),
                 showCheckmark: false,
                 shape: const StadiumBorder(),
                 selectedColor: colors.primary,
@@ -205,7 +224,7 @@ class _WeekdayPicker extends StatelessWidget {
         ),
         if (showError)
           Text(
-            'Elige al menos un día',
+            context.l10n.medicationFormDaysError,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.error),
           ),
       ],

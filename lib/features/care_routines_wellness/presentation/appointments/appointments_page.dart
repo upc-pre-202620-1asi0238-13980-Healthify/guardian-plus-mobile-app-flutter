@@ -11,6 +11,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/navigation/care_routines_wellness_navigation.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class AppointmentsPage extends StatefulWidget {
   final AppointmentsViewModel viewModel;
@@ -39,12 +40,13 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Citas médicas',
-        subtitle: 'Controles y consultas',
+        title: l10n.routineAppointmentsTitle,
+        subtitle: l10n.appointmentsSubtitle,
         onBackPressed: () => Navigator.pop(context),
-        action: RoutineTopBarButton(icon: Icons.add, tooltip: 'Nueva cita', onPressed: _openForm),
+        action: RoutineTopBarButton(icon: Icons.add, tooltip: l10n.appointmentsNew, onPressed: _openForm),
       ),
       body: RoutineMessageEffect(
         source: _viewModel,
@@ -55,7 +57,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
             return switch (state) {
               AppointmentsState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
               AppointmentsState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
+                message: state.errorMessage,
                 onRetry: _viewModel.load,
               ),
               _ => _buildList(state),
@@ -67,6 +69,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
   }
 
   Widget _buildList(AppointmentsState state) {
+    final l10n = context.l10n;
     final next = state.nextAppointment;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
@@ -74,9 +77,9 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
         if (next == null)
           RoutineEmptyState(
             icon: Icons.calendar_today_outlined,
-            title: 'Sin citas próximas',
-            message: 'Agenda un control para que ${_viewModel.careRecipientFirstName} reciba el aviso a tiempo.',
-            actionLabel: 'Agendar cita',
+            title: l10n.routinesAppointmentsNone,
+            message: l10n.appointmentsEmptyMessage(_viewModel.careRecipientFirstName),
+            actionLabel: l10n.appointmentsSchedule,
             onAction: _openForm,
           )
         else
@@ -89,7 +92,7 @@ class _AppointmentsPageState extends State<AppointmentsPage> {
           ),
         if (state.laterAppointments.isNotEmpty) ...[
           const SizedBox(height: 10),
-          const RoutineSectionTitle(text: 'Próximas'),
+          RoutineSectionTitle(text: l10n.appointmentsUpcoming),
           for (final appointment in state.laterAppointments) ...[
             const SizedBox(height: 10),
             _LaterAppointmentCard(
@@ -124,8 +127,9 @@ class _NextAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
-    final day = dayLabel(appointment.scheduledTime, now);
+    final day = dayLabel(l10n, appointment.scheduledTime, now);
     final location = appointment.location;
     final instructions = appointment.instructions;
 
@@ -151,14 +155,15 @@ class _NextAppointmentCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      appointment.displayTitle,
+                      appointment.displayTitle(l10n),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.onSurface),
                     ),
                   ),
                   _DetailLine(
                     icon: Icons.schedule,
-                    text: '${formatClockTime(appointment.scheduledTime)} · '
-                        '${leadTimeLabel(appointment.leadTimeMinutes)}',
+                    text:
+                        '${formatClockTime(appointment.scheduledTime)} · '
+                        '${leadTimeLabel(l10n, appointment.leadTimeMinutes)}',
                   ),
                   if (location != null) _DetailLine(icon: Icons.place_outlined, text: location),
                   if (instructions != null) _DetailLine(icon: Icons.info_outline, text: instructions),
@@ -192,6 +197,7 @@ class _LaterAppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(GuardianRadius.medium);
@@ -199,7 +205,10 @@ class _LaterAppointmentCard extends StatelessWidget {
 
     return Material(
       color: colors.surface,
-      shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: colors.outline)),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.outline),
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: radius,
@@ -216,7 +225,7 @@ class _LaterAppointmentCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(appointment.displayTitle, style: text.titleSmall?.copyWith(color: colors.onSurface)),
+                        Text(appointment.displayTitle(l10n), style: text.titleSmall?.copyWith(color: colors.onSurface)),
                         Text(
                           [formatClockTime(appointment.scheduledTime), ?appointment.location].join(' · '),
                           style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -237,7 +246,7 @@ class _LaterAppointmentCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 11, bottom: 10),
                   child: Divider(color: colors.surfaceContainerHighest),
                 ),
-                _DetailLine(icon: Icons.notifications_none, text: leadTimeLabel(appointment.leadTimeMinutes)),
+                _DetailLine(icon: Icons.notifications_none, text: leadTimeLabel(l10n, appointment.leadTimeMinutes)),
                 if (instructions != null) _DetailLine(icon: Icons.info_outline, text: instructions),
                 _CancelButton(isCancelling: isCancelling, onPressed: onCancel),
               ],
@@ -256,8 +265,10 @@ class _AppointmentStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (appointment.status == ReminderStatus.scheduled) return const RoutineBadge(text: 'Agendada');
-    return const RoutineBadge(text: 'Aviso enviado', tone: RoutineTone.blue);
+    if (appointment.status == ReminderStatus.scheduled) {
+      return RoutineBadge(text: context.l10n.appointmentsStatusScheduled);
+    }
+    return RoutineBadge(text: context.l10n.appointmentsStatusNotified, tone: RoutineTone.blue);
   }
 }
 
@@ -275,7 +286,10 @@ class _CancelButton extends StatelessWidget {
         onPressed: isCancelling ? null : onPressed,
         child: isCancelling
             ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            : Text('Cancelar cita', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            : Text(
+                context.l10n.appointmentsCancel,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
       ),
     );
   }
@@ -312,7 +326,10 @@ class _DateTile extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          Text(formatShortMonth(at), style: text.labelSmall?.copyWith(fontSize: 9, color: colors.primary)),
+          Text(
+            formatShortMonth(context.l10n, at),
+            style: text.labelSmall?.copyWith(fontSize: 9, color: colors.primary),
+          ),
         ],
       ),
     );
@@ -335,10 +352,7 @@ class _DetailLine extends StatelessWidget {
           Icon(icon, size: 15, color: colors.onSurfaceVariant),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-            ),
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
           ),
         ],
       ),

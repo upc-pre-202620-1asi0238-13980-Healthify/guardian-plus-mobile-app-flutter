@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 class AppointmentsState {
   const new({
@@ -14,12 +15,12 @@ class AppointmentsState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   // Appointments still ahead (scheduled or already notified), soonest first
   final List<Reminder> appointments;
   final DateTime now;
   final String? cancellingId;
-  final String? message;
+  final RoutineMessage? message;
 
   Reminder? get nextAppointment => appointments.firstOrNull;
 
@@ -29,11 +30,11 @@ class AppointmentsState {
   AppointmentsState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     List<Reminder>? appointments,
     DateTime? now,
     ValueGetter<String?>? cancellingId,
-    ValueGetter<String?>? message,
+    ValueGetter<RoutineMessage?>? message,
   }) {
     return AppointmentsState(
       isLoading: isLoading ?? this.isLoading,

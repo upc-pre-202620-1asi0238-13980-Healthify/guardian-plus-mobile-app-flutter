@@ -28,4 +28,8 @@ class MedicationStock {
     if (packageSize <= 0) return 0;
     return (remainingDoses * 100 ~/ packageSize).clamp(0, 100);
   }
+
+  /// Days of supply in whole days, rounded up: a partial day still counts as a day of medication at hand,
+  /// so 0.6 days reads "1 día" instead of "0 días".
+  int get wholeDaysOfSupply => remainingDaysOfSupply.ceil();
 }

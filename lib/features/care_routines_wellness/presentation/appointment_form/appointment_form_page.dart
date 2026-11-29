@@ -9,6 +9,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 // Same limit as the platform's ScheduleReminderResource
 const _maxTextLength = 255;
@@ -59,7 +60,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
 
   void _goBackWhenSaved() {
     if (!_viewModel.state.saved || !mounted) return;
-    Navigator.pop(context, 'Cita agendada correctamente');
+    Navigator.pop(context, const RoutineMessage(RoutineNotice.appointmentScheduled));
   }
 
   void _save() {
@@ -70,10 +71,11 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Nueva cita',
-        subtitle: 'Agenda un control médico',
+        title: l10n.appointmentsNew,
+        subtitle: l10n.appointmentFormSubtitle,
         onBackPressed: () => Navigator.pop(context),
       ),
       body: RoutineMessageEffect(
@@ -81,18 +83,18 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
         child: ListenableBuilder(
           listenable: _viewModel,
           builder: (context, child) => RoutineFormBody(
-            saveLabel: 'Agendar cita',
+            saveLabel: l10n.appointmentsSchedule,
             isSaving: _viewModel.state.isSaving,
             onSave: _save,
             children: [
               RoutineFormSection(
                 children: [
                   RoutineTextField(
-                    label: 'Especialidad o motivo',
+                    label: l10n.appointmentFormSpecialty,
                     value: _specialty,
                     onChanged: (value) => setState(() => _specialty = value),
-                    placeholder: 'Ej. Cardiología',
-                    errorMessage: _showErrors && !_specialtyValid ? 'Escribe la especialidad o el motivo' : null,
+                    placeholder: l10n.appointmentFormSpecialtyHint,
+                    errorMessage: _showErrors && !_specialtyValid ? l10n.appointmentFormSpecialtyError : null,
                     maxLength: _maxTextLength,
                   ),
                   Row(
@@ -101,7 +103,7 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                       Expanded(
                         flex: 13,
                         child: RoutineDateField(
-                          label: 'Fecha',
+                          label: l10n.appointmentFormDate,
                           value: _date,
                           minDate: _today,
                           onChanged: (date) => setState(() => _date = date),
@@ -111,35 +113,35 @@ class _AppointmentFormPageState extends State<AppointmentFormPage> {
                       Expanded(
                         flex: 10,
                         child: RoutineTimeField(
-                          label: 'Hora',
+                          label: l10n.appointmentFormTime,
                           value: _time,
-                          errorMessage: _showErrors && !_inFuture ? 'Elige una hora futura' : null,
+                          errorMessage: _showErrors && !_inFuture ? l10n.appointmentFormTimeError : null,
                           onChanged: (time) => setState(() => _time = time),
                         ),
                       ),
                     ],
                   ),
                   RoutineTextField(
-                    label: 'Centro médico',
+                    label: l10n.appointmentFormLocation,
                     value: _location,
                     onChanged: (value) => _location = value,
-                    placeholder: 'Ej. Clínica San Gabriel',
+                    placeholder: l10n.appointmentFormLocationHint,
                     maxLength: _maxTextLength,
                     capitalization: TextCapitalization.words,
                   ),
                   RoutineSelectField<int>(
-                    label: 'Recordar',
+                    label: l10n.appointmentFormLeadTime,
                     options: _leadTimes,
                     selected: _leadTime,
-                    optionLabel: leadTimeLabel,
+                    optionLabel: (minutes) => leadTimeLabel(l10n, minutes),
                     onSelect: (leadTime) => setState(() => _leadTime = leadTime),
                   ),
                 ],
               ),
               RoutineBanner(
                 icon: Icons.notifications_none,
-                title: 'Aviso preventivo',
-                message: '${_viewModel.careRecipientFirstName} recibirá el aviso en la pulsera antes de la cita.',
+                title: l10n.appointmentFormNoticeTitle,
+                message: l10n.appointmentFormNoticeMessage(_viewModel.careRecipientFirstName),
                 tone: RoutineTone.mint,
               ),
             ],

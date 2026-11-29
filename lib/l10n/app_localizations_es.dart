@@ -1509,4 +1509,1026 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorAddContact => 'No se pudo agregar el contacto';
+
+  @override
+  String get routineNoticeDoseConfirmed => 'Dosis registrada como administrada';
+
+  @override
+  String get routineNoticeDoseReviewed => 'Omisión revisada';
+
+  @override
+  String routineNoticeDoseScheduled(String time) {
+    return 'Recordatorio programado para las $time';
+  }
+
+  @override
+  String get routineNoticeAppointmentScheduled => 'Cita agendada correctamente';
+
+  @override
+  String get routineNoticeAppointmentCancelled =>
+      'Cita cancelada y recordatorios eliminados';
+
+  @override
+  String get routineNoticeActivityAdded => 'Actividad añadida al plan de hoy';
+
+  @override
+  String get routineNoticeActivityCompleted =>
+      'Actividad completada. Adherencia actualizada';
+
+  @override
+  String routineNoticeMedicationRestocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stock actualizado: se añadieron $count unidades',
+      one: 'Stock actualizado: se añadió 1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routineErrorLoadRoutines => 'No se pudieron cargar las rutinas';
+
+  @override
+  String get routineErrorLoadMedication => 'No se pudo cargar la medicación';
+
+  @override
+  String get routineErrorUpdateDose => 'No se pudo actualizar la toma';
+
+  @override
+  String get routineErrorScheduleDose => 'No se pudo programar la toma';
+
+  @override
+  String get routineErrorLoadAppointments => 'No se pudieron cargar las citas';
+
+  @override
+  String get routineErrorScheduleAppointment => 'No se pudo agendar la cita';
+
+  @override
+  String get routineErrorCancelAppointment => 'No se pudo cancelar la cita';
+
+  @override
+  String get routineErrorLoadActivity => 'No se pudo cargar la actividad';
+
+  @override
+  String get routineErrorAddActivity => 'No se pudo añadir la actividad';
+
+  @override
+  String get routineErrorCompleteActivity =>
+      'No se pudo registrar la actividad';
+
+  @override
+  String get routineErrorLoadHydration => 'No se pudo cargar la hidratación';
+
+  @override
+  String get routineErrorSaveHydration =>
+      'No se pudo guardar el plan de hidratación';
+
+  @override
+  String get routineErrorLoadSleep => 'No se pudo cargar el sueño';
+
+  @override
+  String get routineErrorLoadInactivity => 'No se pudo cargar la inactividad';
+
+  @override
+  String get routineErrorSaveInactivity =>
+      'No se pudo guardar la configuración de inactividad';
+
+  @override
+  String get routineErrorLoadStock => 'No se pudo cargar el stock';
+
+  @override
+  String get routineErrorRestockMedication => 'No se pudo añadir el envase';
+
+  @override
+  String get routineMedicationTitle => 'Medicación';
+
+  @override
+  String get routineAppointmentsTitle => 'Citas médicas';
+
+  @override
+  String get routineActivityTitle => 'Actividad ligera';
+
+  @override
+  String get routineHydrationTitle => 'Hidratación';
+
+  @override
+  String get routineSleepTitle => 'Sueño';
+
+  @override
+  String get routineInactivityTitle => 'Inactividad';
+
+  @override
+  String get routineStockTitle => 'Stock de medicinas';
+
+  @override
+  String routineMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routineTimeUntilNow => 'AHORA';
+
+  @override
+  String routineTimeUntilMinutes(int minutes) {
+    return 'EN $minutes MIN';
+  }
+
+  @override
+  String routineTimeUntilHours(int hours) {
+    return 'EN $hours H';
+  }
+
+  @override
+  String routineTimeUntilHoursMinutes(int hours, int minutes) {
+    return 'EN $hours H $minutes MIN';
+  }
+
+  @override
+  String get routineToday => 'hoy';
+
+  @override
+  String get routineTomorrow => 'mañana';
+
+  @override
+  String get routineTimeNow => 'Ahora';
+
+  @override
+  String routineTimeSecondsAgo(int seconds) {
+    return 'Hace $seconds s';
+  }
+
+  @override
+  String routineTimeMinutesAgo(int minutes) {
+    return 'Hace $minutes min';
+  }
+
+  @override
+  String routineTimeHoursAgo(int hours) {
+    return 'Hace $hours h';
+  }
+
+  @override
+  String routineTimeDaysAgo(int days) {
+    return 'Hace $days d';
+  }
+
+  @override
+  String get routineLeadTimeNone => 'Sin aviso previo';
+
+  @override
+  String routineLeadTimeDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Aviso $days días antes',
+      one: 'Aviso 1 día antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routineLeadTimeHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Aviso $hours horas antes',
+      one: 'Aviso 1 hora antes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routineLeadTimeMinutes(int minutes) {
+    return 'Aviso $minutes min antes';
+  }
+
+  @override
+  String routineHydrationEveryHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Cada $hours horas',
+      one: 'Cada hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routineAdherenceGood => 'Buen progreso';
+
+  @override
+  String get routineAdherenceFair => 'Regular';
+
+  @override
+  String get routineAdherenceNeedsAttention => 'Requiere atención';
+
+  @override
+  String get routinesTitle => 'Rutinas';
+
+  @override
+  String routinesWellbeingOf(String name) {
+    return 'Bienestar de $name';
+  }
+
+  @override
+  String routinesWristbandSynced(String elapsed) {
+    return 'Pulsera sincronizada · $elapsed';
+  }
+
+  @override
+  String get routinesNext => 'Siguiente';
+
+  @override
+  String get routinesAll => 'Todas las rutinas';
+
+  @override
+  String routinesTodayLabel(String date) {
+    return 'HOY · $date';
+  }
+
+  @override
+  String get routinesTodayEmpty => 'Sin rutinas para hoy';
+
+  @override
+  String get routinesTodayDone => 'Rutinas del día completadas';
+
+  @override
+  String get routinesTodayInProgress => 'Tu día está en marcha';
+
+  @override
+  String routinesCompletedOfTotal(int completed, int total) {
+    return '$completed de $total rutinas completadas';
+  }
+
+  @override
+  String routinesCompletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completadas',
+      one: '1 completada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routinesMissedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omitidas',
+      one: '1 omitida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routinesPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pendientes',
+      one: '1 pendiente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routinesMedicationNone => 'Sin tomas hoy';
+
+  @override
+  String routinesMedicationDoses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tomas hoy',
+      one: '1 toma hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routinesAppointmentsNone => 'Sin citas próximas';
+
+  @override
+  String routinesAppointmentsNext(String day, String time) {
+    return 'Próxima: $day, $time';
+  }
+
+  @override
+  String get routineActivityNoneToday => 'Sin actividades hoy';
+
+  @override
+  String routineActivityCompletedOfTotal(int completed, int total) {
+    return '$completed de $total completadas';
+  }
+
+  @override
+  String get routinesHydrationNotConfigured => 'Sin configurar';
+
+  @override
+  String get routinesHydrationActive => 'Activa';
+
+  @override
+  String get routinesHydrationPaused => 'Pausada';
+
+  @override
+  String get routinesSleepNone => 'Sin registros de sueño';
+
+  @override
+  String routinesSleepLastNight(String duration) {
+    return '$duration anoche';
+  }
+
+  @override
+  String routinesSleepOnDate(String duration, String date) {
+    return '$duration el $date';
+  }
+
+  @override
+  String get routineSleepFragmented => 'Fragmentado';
+
+  @override
+  String get routineSleepRegular => 'Regular';
+
+  @override
+  String get routineInactivityNoData => 'Sin datos de la pulsera';
+
+  @override
+  String routinesInactivitySince(String time) {
+    return 'Sin movimiento desde las $time';
+  }
+
+  @override
+  String get routinesInactivityWatchOn => 'Vigilancia diurna activa';
+
+  @override
+  String get routinesInactivityWatchOff => 'Vigilancia desactivada';
+
+  @override
+  String get routineStockNone => 'Sin medicamentos registrados';
+
+  @override
+  String routinesStockDays(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name para $count días',
+      one: '$name para 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routinesStockRestock => 'Reponer';
+
+  @override
+  String get medicationSubtitle => 'Tratamiento y adherencia';
+
+  @override
+  String get medicationNewDose => 'Nueva toma';
+
+  @override
+  String medicationMissDialogTitle(String name) {
+    return '¿Marcar $name como omitida?';
+  }
+
+  @override
+  String medicationMissDialogMessage(String name) {
+    return 'Hazlo si ya verificaste que $name no tomó esta dosis. No se descontará del stock.';
+  }
+
+  @override
+  String get medicationMissDialogConfirm => 'Marcar como omitida';
+
+  @override
+  String get medicationToday => 'Hoy';
+
+  @override
+  String medicationTakenOfTotal(int taken, int total) {
+    return '$taken de $total tomadas';
+  }
+
+  @override
+  String get medicationEmptyTitle => 'Sin tomas para hoy';
+
+  @override
+  String get medicationEmptyMessage =>
+      'Programa un medicamento para que la pulsera avise a la hora de cada toma.';
+
+  @override
+  String medicationUnconfirmedTitle(String name) {
+    return 'Dosis pendiente: $name';
+  }
+
+  @override
+  String medicationUnconfirmedMessage(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other:
+          'No se confirmó en $minutes minutos. Se envió una segunda alerta a la pulsera.',
+      one: 'No se confirmó en 1 minuto. Se envió una segunda alerta a la pulsera.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get medicationReview => 'Revisar';
+
+  @override
+  String get medicationWeeklyAdherence => 'Adherencia semanal';
+
+  @override
+  String medicationTimeFor(String name) {
+    return 'Es hora de $name';
+  }
+
+  @override
+  String medicationNextDoseIn(String duration) {
+    return 'Próxima toma en $duration';
+  }
+
+  @override
+  String medicationWaitingConfirmation(String name) {
+    return 'Esperando que $name confirme la toma en la pulsera.';
+  }
+
+  @override
+  String get medicationWristbandWillNotify =>
+      'La pulsera avisará a la hora de la toma.';
+
+  @override
+  String get medicationStatusTaken => 'Tomada';
+
+  @override
+  String get medicationStatusMissed => 'Omitida';
+
+  @override
+  String get medicationStatusReissued => 'Reenviada';
+
+  @override
+  String get routineStatusPending => 'Pendiente';
+
+  @override
+  String get routineStatusNext => 'Próxima';
+
+  @override
+  String get routineStatusScheduled => 'Programada';
+
+  @override
+  String medicationConfirmedAt(String time) {
+    return 'Confirmada · $time';
+  }
+
+  @override
+  String get medicationConfirmDose => 'Confirmar toma';
+
+  @override
+  String get routineAdherenceUnavailable =>
+      'No se pudo calcular la adherencia por ahora.';
+
+  @override
+  String get medicationAdherenceNoDoses =>
+      'Sin dosis avisadas en los últimos 7 días.';
+
+  @override
+  String medicationAdherenceConfirmed(int confirmed, int due) {
+    return '$confirmed de $due dosis confirmadas';
+  }
+
+  @override
+  String get medicationFormSubtitle => 'Programa un medicamento';
+
+  @override
+  String get medicationFormSave => 'Guardar recordatorio';
+
+  @override
+  String get medicationFormMedicationSection => 'Medicamento';
+
+  @override
+  String get medicationFormName => 'Nombre';
+
+  @override
+  String get medicationFormNameHint => 'Ej. Losartán';
+
+  @override
+  String get medicationFormNameError => 'Escribe el nombre del medicamento';
+
+  @override
+  String get medicationFormDosage => 'Dosis';
+
+  @override
+  String get medicationFormDosageHint => 'Ej. 50 mg';
+
+  @override
+  String get medicationFormFrequency => 'Frecuencia';
+
+  @override
+  String get medicationFormFrequencyDaily => 'Todos los días';
+
+  @override
+  String get medicationFormFrequencyWeekly => 'Días específicos';
+
+  @override
+  String get medicationFormFrequencyOnce => 'Una sola vez';
+
+  @override
+  String get medicationFormDaysError => 'Elige al menos un día';
+
+  @override
+  String get medicationFormScheduleSection => 'Horario';
+
+  @override
+  String get medicationFormTime => 'Hora de la toma';
+
+  @override
+  String get medicationFormInstructions => 'Indicaciones';
+
+  @override
+  String get medicationFormInstructionAfterLunch => 'Después del almuerzo';
+
+  @override
+  String get medicationFormInstructionBeforeMeals => 'Antes de comer';
+
+  @override
+  String get medicationFormInstructionWithFood => 'Con alimentos';
+
+  @override
+  String get medicationFormInstructionFasting => 'En ayunas';
+
+  @override
+  String get medicationFormInstructionNone => 'Sin indicaciones';
+
+  @override
+  String get medicationFormWristbandSection => 'Aviso en la pulsera';
+
+  @override
+  String medicationFormReissueInfo(int minutes) {
+    return 'Si no se confirma en $minutes min, se repetirá el aviso y recibirás una notificación.';
+  }
+
+  @override
+  String get activitySubtitle => 'Movilidad y pausas activas';
+
+  @override
+  String get activityNew => 'Nueva actividad';
+
+  @override
+  String get activityTodayPlan => 'Plan de hoy';
+
+  @override
+  String get activityEmptyMessage =>
+      'Añade una pausa activa para que la pulsera la recuerde.';
+
+  @override
+  String get activityWeeklySection => 'Cumplimiento de actividad ligera';
+
+  @override
+  String get activityTodayProgress => 'PROGRESO DE HOY';
+
+  @override
+  String get activityWristbandWillNotify =>
+      'La pulsera avisará al comenzar cada bloque.';
+
+  @override
+  String get activityDailyAdherence => 'Adherencia diaria';
+
+  @override
+  String get activityStatusDone => 'Hecha';
+
+  @override
+  String get activityStatusMissed => 'No realizada';
+
+  @override
+  String activityConfirmedAt(String time) {
+    return 'Confirmada $time';
+  }
+
+  @override
+  String get activityHapticNotice => 'Aviso háptico';
+
+  @override
+  String get activityMarkCompleted => 'Registrar como completada';
+
+  @override
+  String get activityMobilitySessions => 'Sesiones de movilidad';
+
+  @override
+  String get routineLastSevenDays => 'Últimos 7 días';
+
+  @override
+  String activityWeeklySummary(int completed, int percentage) {
+    String _temp0 = intl.Intl.pluralLogic(
+      completed,
+      locale: localeName,
+      other:
+          '$completed ejercicios de movilidad completados · $percentage% de adherencia',
+      one: '1 ejercicio de movilidad completado · $percentage% de adherencia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get activityWeeklyNone =>
+      'Sin actividades avisadas en los últimos 7 días';
+
+  @override
+  String get activityFormName => 'Actividad';
+
+  @override
+  String get activityFormNameHint => 'Ej. Caminata suave';
+
+  @override
+  String get activityFormNameError => 'Escribe el nombre de la actividad';
+
+  @override
+  String get activityFormTime => 'Hora del aviso';
+
+  @override
+  String get activityFormTimeError => 'Elige una hora que aún no haya pasado';
+
+  @override
+  String get activityFormDuration => 'Duración';
+
+  @override
+  String get activityFormAdd => 'Añadir al plan';
+
+  @override
+  String get appointmentsSubtitle => 'Controles y consultas';
+
+  @override
+  String get appointmentsNew => 'Nueva cita';
+
+  @override
+  String appointmentsEmptyMessage(String name) {
+    return 'Agenda un control para que $name reciba el aviso a tiempo.';
+  }
+
+  @override
+  String get appointmentsSchedule => 'Agendar cita';
+
+  @override
+  String get appointmentsUpcoming => 'Próximas';
+
+  @override
+  String get appointmentsStatusScheduled => 'Agendada';
+
+  @override
+  String get appointmentsStatusNotified => 'Aviso enviado';
+
+  @override
+  String get appointmentsCancel => 'Cancelar cita';
+
+  @override
+  String get appointmentFormSubtitle => 'Agenda un control médico';
+
+  @override
+  String get appointmentFormSpecialty => 'Especialidad o motivo';
+
+  @override
+  String get appointmentFormSpecialtyHint => 'Ej. Cardiología';
+
+  @override
+  String get appointmentFormSpecialtyError =>
+      'Escribe la especialidad o el motivo';
+
+  @override
+  String get appointmentFormDate => 'Fecha';
+
+  @override
+  String get appointmentFormTime => 'Hora';
+
+  @override
+  String get appointmentFormTimeError => 'Elige una hora futura';
+
+  @override
+  String get appointmentFormLocation => 'Centro médico';
+
+  @override
+  String get appointmentFormLocationHint => 'Ej. Clínica San Gabriel';
+
+  @override
+  String get appointmentFormLeadTime => 'Recordar';
+
+  @override
+  String get appointmentFormNoticeTitle => 'Aviso preventivo';
+
+  @override
+  String appointmentFormNoticeMessage(String name) {
+    return '$name recibirá el aviso en la pulsera antes de la cita.';
+  }
+
+  @override
+  String get hydrationSubtitle => 'Recordatorios periódicos';
+
+  @override
+  String get hydrationSettings => 'Configuración';
+
+  @override
+  String get hydrationRestModeTitle => 'Modo descanso configurado';
+
+  @override
+  String get hydrationRestModeMessage =>
+      'Los ciclos que venzan durante la noche se omitirán automáticamente.';
+
+  @override
+  String get hydrationStatusNoPlan =>
+      'Configura el plan para empezar los recordatorios';
+
+  @override
+  String get hydrationStatusPaused => 'Recordatorios en pausa';
+
+  @override
+  String hydrationStatusNextAt(String time) {
+    return 'Próximo recordatorio a las $time';
+  }
+
+  @override
+  String get hydrationStatusNoneLeft => 'Sin recordatorios pendientes hoy';
+
+  @override
+  String get hydrationTodayGoal => 'META DE HOY';
+
+  @override
+  String hydrationGlassesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count vasos',
+      one: 'Falta 1 vaso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hydrationGoalReached => 'Meta completada';
+
+  @override
+  String hydrationOfGoal(int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: 'de $goal vasos',
+      one: 'de 1 vaso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hydrationRemindersActive => 'Recordatorios activos';
+
+  @override
+  String hydrationNotifyEvery(int minutes) {
+    return 'Avisar cada $minutes min';
+  }
+
+  @override
+  String get hydrationDailyGoal => 'Meta diaria de agua';
+
+  @override
+  String hydrationGlasses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vasos',
+      one: '1 vaso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hydrationInterval => 'Intervalo';
+
+  @override
+  String get hydrationRespectSleep => 'Respetar horas de sueño';
+
+  @override
+  String hydrationSleepWindow(String start, String end) {
+    return 'No emitir avisos de $start a $end';
+  }
+
+  @override
+  String get hydrationSleepWindowUnknown => 'No emitir avisos durante la noche';
+
+  @override
+  String get sleepSubtitle => 'Descanso nocturno';
+
+  @override
+  String get sleepEmptyMessage =>
+      'La pulsera registrará la primera noche completa de sueño.';
+
+  @override
+  String get sleepContinuity => 'Continuidad';
+
+  @override
+  String get sleepContinuous => 'Sueño continuo';
+
+  @override
+  String get sleepWithInterruptions => 'Con interrupciones';
+
+  @override
+  String get sleepAwakenings => 'Despertares';
+
+  @override
+  String get sleepDuringTheNight => 'Durante la noche';
+
+  @override
+  String get sleepFragmentedTitle => 'Sueño fragmentado detectado';
+
+  @override
+  String sleepFragmentedMessage(int count, int limit) {
+    return 'Se registraron $count interrupciones, más de $limit. Observa si este patrón continúa.';
+  }
+
+  @override
+  String get sleepDataSource =>
+      'Datos estimados a partir de micromovimientos y frecuencia cardíaca.';
+
+  @override
+  String sleepLastNightLabel(String range) {
+    return 'ANOCHE · $range';
+  }
+
+  @override
+  String get sleepTotalTime => 'Tiempo total de sueño';
+
+  @override
+  String get inactivitySubtitle => 'Detección de inmovilidad';
+
+  @override
+  String get inactivityDaytimeWatch => 'Vigilancia diurna';
+
+  @override
+  String inactivityThresholdTitle(int minutes) {
+    return '¿Qué ocurre al llegar a $minutes min?';
+  }
+
+  @override
+  String inactivityThresholdMessage(String name) {
+    return 'Recibirás un aviso preventivo para verificar el estado de $name.';
+  }
+
+  @override
+  String get inactivityAutoResetTitle => 'Reinicio automático';
+
+  @override
+  String get inactivityAutoResetMessage =>
+      'Al detectar marcha o desplazamiento, el contador vuelve a cero sin generar alarma.';
+
+  @override
+  String get inactivityRecentActivity => 'Actividad reciente';
+
+  @override
+  String get inactivityProlonged => 'Inactividad prolongada';
+
+  @override
+  String get inactivityNormal => 'Actividad normal';
+
+  @override
+  String get inactivityNoDataDetail =>
+      'La vigilancia empezará con los primeros datos de actividad.';
+
+  @override
+  String inactivitySinceDetail(String time) {
+    return 'Sin movimiento desde las $time.';
+  }
+
+  @override
+  String inactivityLastMovement(String elapsed) {
+    return 'Último movimiento detectado $elapsed.';
+  }
+
+  @override
+  String get inactivityNoMovementYet => 'Aún no se detectó movimiento.';
+
+  @override
+  String get inactivityChipStill => 'Sin movimiento';
+
+  @override
+  String get inactivityChipMoving => 'En movimiento';
+
+  @override
+  String get inactivityDetectionOn => 'Detección activa';
+
+  @override
+  String inactivityWatchHours(String start, String end) {
+    return 'Durante la jornada de $start a $end';
+  }
+
+  @override
+  String get inactivityWatchOutsideSleep => 'Fuera de las horas de sueño';
+
+  @override
+  String get inactivityAlertAfter => 'Alertar después de';
+
+  @override
+  String get inactivityCounterLabel => 'CONTADOR ACTUAL';
+
+  @override
+  String get inactivityCounterUnit => 'minutos sin movimiento';
+
+  @override
+  String get inactivityNoActivityYet => 'Sin actividad registrada todavía.';
+
+  @override
+  String get inactivityEventMovement => 'Movimiento detectado';
+
+  @override
+  String inactivityEventMovementDetail(String time) {
+    return '$time · Contador reiniciado a cero';
+  }
+
+  @override
+  String get inactivityEventWalk => 'Caminata detectada';
+
+  @override
+  String inactivityEventWalkDetail(String time, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$time · $minutes minutos de actividad',
+      one: '$time · 1 minuto de actividad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inactivityEventInactivityDetail(String time, int minutes) {
+    return '$time · $minutes minutos sin movimiento';
+  }
+
+  @override
+  String get stockSubtitle => 'Inventario del tratamiento';
+
+  @override
+  String get stockEmptyMessage =>
+      'Los medicamentos aparecerán aquí cuando se registre su stock.';
+
+  @override
+  String get stockRestockTitle => 'Reposición recomendada';
+
+  @override
+  String stockRestockMessage(String name, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$name tiene disponibilidad para $days días o menos.',
+      one: '$name tiene disponibilidad para 1 día o menos.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockMedications => 'Medicamentos';
+
+  @override
+  String get stockHowCalculated => 'Cómo se calcula';
+
+  @override
+  String get stockHowCalculatedInfo =>
+      'El balance se actualiza con cada dosis confirmada y cada nueva adquisición.';
+
+  @override
+  String stockRunsOutIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Se agotará aproximadamente en $days días',
+      one: 'Se agotará aproximadamente en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockLow => 'Stock bajo';
+
+  @override
+  String get stockAvailable => 'Disponible';
+
+  @override
+  String stockConsumption(String dailyDoses, int remaining) {
+    String _temp0 = intl.Intl.pluralLogic(
+      remaining,
+      locale: localeName,
+      other: '$dailyDoses dosis al día · $remaining unidades restantes',
+      one: '$dailyDoses dosis al día · 1 unidad restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockNextPurchase(String date) {
+    return 'Próxima compra estimada: $date';
+  }
+
+  @override
+  String get stockAddPackage => 'Añadir envase';
 }

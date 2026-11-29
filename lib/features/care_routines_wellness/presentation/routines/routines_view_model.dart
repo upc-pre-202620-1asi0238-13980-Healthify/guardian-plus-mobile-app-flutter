@@ -11,6 +11,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/application/ge
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_sleep_cycle_records_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_type.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_day.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_state.dart';
 
@@ -83,23 +84,24 @@ class RoutinesViewModel extends ChangeNotifier {
       final lastSleep = (await sleepRecords)?.firstOrNull;
       final monitor = await activityMonitor;
       final stocks = await medicationStocks ?? const [];
-      _emit(_state.copyWith(
-        isLoading: false,
-        isLoaded: true,
-        errorMessage: () => null,
-        todayReminders: reminders,
-        nextAppointment: () => nextAppointment,
-        hydrationPlan: () => plan,
-        lastSleep: () => lastSleep,
-        activityMonitor: () => monitor,
-        medicationStocks: stocks,
-        now: DateTime.now(),
-      ));
+      _emit(
+        _state.copyWith(
+          isLoading: false,
+          isLoaded: true,
+          errorMessage: () => null,
+          todayReminders: reminders,
+          nextAppointment: () => nextAppointment,
+          hydrationPlan: () => plan,
+          lastSleep: () => lastSleep,
+          activityMonitor: () => monitor,
+          medicationStocks: stocks,
+          now: DateTime.now(),
+        ),
+      );
     } catch (e) {
-      _emit(_state.copyWith(
-        isLoading: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudieron cargar las rutinas'),
-      ));
+      _emit(
+        _state.copyWith(isLoading: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.loadRoutines)),
+      );
     }
   }
 
