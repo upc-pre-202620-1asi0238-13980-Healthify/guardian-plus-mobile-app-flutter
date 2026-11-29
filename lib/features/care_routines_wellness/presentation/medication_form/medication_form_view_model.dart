@@ -8,7 +8,6 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminde
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/schedule_reminder_request.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/next_occurrence.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication_form/medication_form_state.dart';
 
 /// "Nueva toma": schedules a medication reminder on the platform.
@@ -27,7 +26,7 @@ class MedicationFormViewModel extends ChangeNotifier implements RoutineMessageSo
   bool _disposed = false;
 
   @override
-  String? get message => _state.errorMessage;
+  RoutineMessage? get message => _state.errorMessage;
 
   /// Schedules the dose; a confirmed one is discounted from the stock of the medication with the same name,
   /// which the platform finds by itself.
@@ -55,10 +54,9 @@ class MedicationFormViewModel extends ChangeNotifier implements RoutineMessageSo
       await scheduleReminder.execute(request);
       _emit(_state.copyWith(isSaving: false, savedTime: () => time));
     } catch (e) {
-      _emit(_state.copyWith(
-        isSaving: false,
-        errorMessage: () => routineErrorMessage(e, 'No se pudo programar la toma'),
-      ));
+      _emit(
+        _state.copyWith(isSaving: false, errorMessage: () => RoutineMessage.failure(e, RoutineNotice.scheduleDose)),
+      );
     }
   }
 

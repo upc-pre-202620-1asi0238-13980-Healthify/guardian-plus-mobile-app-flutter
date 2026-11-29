@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/adherence.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/care_routine_policies.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_banner.dart';
@@ -14,6 +15,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/navigation/care_routines_wellness_navigation.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class MedicationPage extends StatefulWidget {
   final MedicationViewModel viewModel;
@@ -41,17 +43,15 @@ class _MedicationPageState extends State<MedicationPage> {
 
   // Marking a dose as missed closes it for good, so it is asked first
   Future<void> _reviewDose(Reminder dose) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('¿Marcar ${dose.displayTitle} como omitida?'),
-        content: Text(
-          'Hazlo si ya verificaste que ${_viewModel.careRecipientFirstName} no tomó esta dosis. '
-          'No se descontará del stock.',
-        ),
+        title: Text(l10n.medicationMissDialogTitle(dose.displayTitle(l10n))),
+        content: Text(l10n.medicationMissDialogMessage(_viewModel.careRecipientFirstName)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Marcar como omitida')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.medicationMissDialogConfirm)),
         ],
       ),
     );
@@ -60,12 +60,13 @@ class _MedicationPageState extends State<MedicationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: RoutineTopBar(
-        title: 'Medicación',
-        subtitle: 'Tratamiento y adherencia',
+        title: l10n.routineMedicationTitle,
+        subtitle: l10n.medicationSubtitle,
         onBackPressed: () => Navigator.pop(context),
-        action: RoutineTopBarButton(icon: Icons.add, tooltip: 'Nueva toma', onPressed: _openForm),
+        action: RoutineTopBarButton(icon: Icons.add, tooltip: l10n.medicationNewDose, onPressed: _openForm),
       ),
       body: RoutineMessageEffect(
         source: _viewModel,
@@ -76,7 +77,7 @@ class _MedicationPageState extends State<MedicationPage> {
             return switch (state) {
               MedicationState(isLoaded: false, errorMessage: null) => const RoutineLoadingState(),
               MedicationState(isLoaded: false) => RoutineErrorState(
-                message: state.errorMessage ?? '',
+                message: state.errorMessage,
                 onRetry: _viewModel.load,
               ),
               _ => _MedicationList(
@@ -111,6 +112,7 @@ class _MedicationList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final doses = state.doses;
     final nextDose = state.nextDose;
 
@@ -122,15 +124,17 @@ class _MedicationList extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         RoutineSectionTitle(
-          text: 'Hoy',
-          trailing: doses.isEmpty ? null : RoutineBadge(text: '${state.takenCount} de ${doses.length} tomadas'),
+          text: l10n.medicationToday,
+          trailing: doses.isEmpty
+              ? null
+              : RoutineBadge(text: l10n.medicationTakenOfTotal(state.takenCount, doses.length)),
         ),
         if (doses.isEmpty)
           RoutineEmptyState(
             icon: Icons.medication_outlined,
-            title: 'Sin tomas para hoy',
-            message: 'Programa un medicamento para que la pulsera avise a la hora de cada toma.',
-            actionLabel: 'Nueva toma',
+            title: l10n.medicationEmptyTitle,
+            message: l10n.medicationEmptyMessage,
+            actionLabel: l10n.medicationNewDose,
             onAction: onAddDose,
           ),
         for (final dose in doses) ...[
@@ -148,16 +152,16 @@ class _MedicationList extends StatelessWidget {
           RoutineBanner(
             key: ValueKey('review-${dose.id}'),
             icon: Icons.warning_amber_rounded,
-            title: 'Dosis pendiente: ${dose.displayTitle}',
-            message: 'No se confirmó en 10 minutos. Se envió una segunda alerta a la pulsera.',
+            title: l10n.medicationUnconfirmedTitle(dose.displayTitle(l10n)),
+            message: l10n.medicationUnconfirmedMessage(CareRoutinePolicies.reminderReissueTolerance.inMinutes),
             tone: RoutineTone.orange,
-            actionLabel: 'Revisar',
+            actionLabel: l10n.medicationReview,
             isActionLoading: state.busyReminderId == dose.id,
             onAction: () => onReviewDose(dose),
           ),
         ],
         const SizedBox(height: 10),
-        const RoutineSectionTitle(text: 'Adherencia semanal'),
+        RoutineSectionTitle(text: l10n.medicationWeeklyAdherence),
         const SizedBox(height: 10),
         _WeeklyAdherenceCard(adherence: state.weeklyAdherence),
       ],
@@ -174,13 +178,14 @@ class _NextDoseBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final issued = dose.status != ReminderStatus.scheduled;
     return RoutineBanner(
       icon: Icons.notifications_none,
-      title: issued ? 'Es hora de ${dose.displayTitle}' : 'Próxima toma en ${durationUntil(dose.scheduledTime, now)}',
-      message: issued
-          ? 'Esperando que $careRecipientFirstName confirme la toma en la pulsera.'
-          : 'La pulsera avisará a la hora de la toma.',
+      title: issued
+          ? l10n.medicationTimeFor(dose.displayTitle(l10n))
+          : l10n.medicationNextDoseIn(durationUntil(dose.scheduledTime, now)),
+      message: issued ? l10n.medicationWaitingConfirmation(careRecipientFirstName) : l10n.medicationWristbandWillNotify,
       tone: RoutineTone.yellow,
     );
   }
@@ -196,24 +201,25 @@ class _DoseItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final confirmedAt = dose.confirmedAt;
     final (state, badge, tone) = switch (dose.status) {
-      ReminderStatus.confirmed => (TimelineState.done, 'Tomada', RoutineTone.mint),
-      ReminderStatus.missed => (TimelineState.missed, 'Omitida', RoutineTone.orange),
-      ReminderStatus.issued => (TimelineState.current, 'Pendiente', RoutineTone.yellow),
-      ReminderStatus.reissued => (TimelineState.current, 'Reenviada', RoutineTone.orange),
-      _ when isNext => (TimelineState.current, 'Próxima', RoutineTone.yellow),
-      _ => (TimelineState.upcoming, 'Programada', RoutineTone.muted),
+      ReminderStatus.confirmed => (TimelineState.done, l10n.medicationStatusTaken, RoutineTone.mint),
+      ReminderStatus.missed => (TimelineState.missed, l10n.medicationStatusMissed, RoutineTone.orange),
+      ReminderStatus.issued => (TimelineState.current, l10n.routineStatusPending, RoutineTone.yellow),
+      ReminderStatus.reissued => (TimelineState.current, l10n.medicationStatusReissued, RoutineTone.orange),
+      _ when isNext => (TimelineState.current, l10n.routineStatusNext, RoutineTone.yellow),
+      _ => (TimelineState.upcoming, l10n.routineStatusScheduled, RoutineTone.muted),
     };
     return RoutineTimelineItem(
       time: formatClockTime(dose.scheduledTime),
       icon: Icons.medication_outlined,
-      title: dose.displayTitle,
-      detail: confirmedAt != null ? 'Confirmada · ${formatClockTime(confirmedAt)}' : dose.detailLine,
+      title: dose.displayTitle(l10n),
+      detail: confirmedAt != null ? l10n.medicationConfirmedAt(formatClockTime(confirmedAt)) : dose.detailLine(l10n),
       badge: badge,
       badgeTone: tone,
       state: state,
-      actionLabel: dose.canBeConfirmed ? 'Confirmar toma' : null,
+      actionLabel: dose.canBeConfirmed ? l10n.medicationConfirmDose : null,
       isActionLoading: isBusy,
       onAction: onConfirm,
     );
@@ -228,6 +234,7 @@ class _WeeklyAdherenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final mutedStyle = text.bodySmall?.copyWith(color: colors.onSurfaceVariant);
@@ -236,9 +243,9 @@ class _WeeklyAdherenceCard extends StatelessWidget {
     return RoutineCard(
       children: [
         if (adherence == null)
-          Text('No se pudo calcular la adherencia por ahora.', style: mutedStyle)
+          Text(l10n.routineAdherenceUnavailable, style: mutedStyle)
         else if (!adherence.hasDueReminders)
-          Text('Sin dosis avisadas en los últimos 7 días.', style: mutedStyle)
+          Text(l10n.medicationAdherenceNoDoses, style: mutedStyle)
         else ...[
           Row(
             children: [
@@ -247,7 +254,7 @@ class _WeeklyAdherenceCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${adherence.percentage}%', style: routineMetricStyle.copyWith(color: colors.onSurface)),
-                    Text('${adherence.confirmed} de ${adherence.due} dosis confirmadas', style: mutedStyle),
+                    Text(l10n.medicationAdherenceConfirmed(adherence.confirmed, adherence.due), style: mutedStyle),
                   ],
                 ),
               ),
@@ -275,6 +282,6 @@ class AdherenceBadge extends StatelessWidget {
         : percentage >= 50
         ? RoutineTone.yellow
         : RoutineTone.orange;
-    return RoutineBadge(text: adherenceLabel(percentage), tone: tone);
+    return RoutineBadge(text: adherenceLabel(context.l10n, percentage), tone: tone);
   }
 }

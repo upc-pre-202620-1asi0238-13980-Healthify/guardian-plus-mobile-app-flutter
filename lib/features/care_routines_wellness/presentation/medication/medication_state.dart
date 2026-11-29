@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/adherence.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 class MedicationState {
   const new({
@@ -17,14 +18,14 @@ class MedicationState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   final List<Reminder> todayReminders;
   // Null when the platform could not measure it; the rest of the screen still shows
   final Adherence? weeklyAdherence;
   final DateTime now;
   // Dose being confirmed or marked as missed, so only its button shows progress
   final String? busyReminderId;
-  final String? message;
+  final RoutineMessage? message;
 
   /// Today's doses that are the person's responsibility, in the order of the day.
   List<Reminder> get doses {
@@ -44,12 +45,12 @@ class MedicationState {
   MedicationState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     List<Reminder>? todayReminders,
     ValueGetter<Adherence?>? weeklyAdherence,
     DateTime? now,
     ValueGetter<String?>? busyReminderId,
-    ValueGetter<String?>? message,
+    ValueGetter<RoutineMessage?>? message,
   }) {
     return MedicationState(
       isLoading: isLoading ?? this.isLoading,
