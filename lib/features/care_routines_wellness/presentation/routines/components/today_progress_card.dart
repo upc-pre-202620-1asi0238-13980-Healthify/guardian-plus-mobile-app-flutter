@@ -2,9 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/theme.dart';
-import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_progress_bar.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_state.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// Green "HOY" card: how many of today's routines are done, as a ring, a bar and two counters.
 class TodayProgressCard extends StatelessWidget {
@@ -21,11 +21,12 @@ class TodayProgressCard extends StatelessWidget {
     // Secondary text in the pastel mint of the prototype, readable on the green
     final softText = colors.primaryContainer;
 
+    final l10n = context.l10n;
     final headline = count.total == 0
-        ? 'Sin rutinas para hoy'
+        ? l10n.routinesTodayEmpty
         : count.pending == 0
-        ? 'Rutinas del día completadas'
-        : 'Tu día está en marcha';
+        ? l10n.routinesTodayDone
+        : l10n.routinesTodayInProgress;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -33,7 +34,7 @@ class TodayProgressCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('HOY · $dateLabel', style: dataLabelStyle.copyWith(color: onContainer)),
+          Text(l10n.routinesTodayLabel(dateLabel), style: dataLabelStyle.copyWith(color: onContainer)),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -44,7 +45,7 @@ class TodayProgressCard extends StatelessWidget {
                     Text(headline, style: text.titleLarge?.copyWith(color: onContainer)),
                     if (count.total > 0)
                       Text(
-                        '${count.completed} de ${count.total} rutinas completadas',
+                        l10n.routinesCompletedOfTotal(count.completed, count.total),
                         style: text.bodySmall?.copyWith(color: softText),
                       ),
                   ],
@@ -71,23 +72,11 @@ class TodayProgressCard extends StatelessWidget {
             spacing: 12,
             runSpacing: 6,
             children: [
-              _Counter(
-                icon: Icons.check,
-                text: plural(count.completed, '${count.completed} completada', '${count.completed} completadas'),
-                color: onContainer,
-              ),
+              _Counter(icon: Icons.check, text: l10n.routinesCompletedCount(count.completed), color: onContainer),
               // Only shown when it happens, so the usual day looks like the prototype
               if (count.missed > 0)
-                _Counter(
-                  icon: Icons.close,
-                  text: plural(count.missed, '${count.missed} omitida', '${count.missed} omitidas'),
-                  color: onContainer,
-                ),
-              _Counter(
-                icon: Icons.schedule,
-                text: plural(count.pending, '${count.pending} pendiente', '${count.pending} pendientes'),
-                color: onContainer,
-              ),
+                _Counter(icon: Icons.close, text: l10n.routinesMissedCount(count.missed), color: onContainer),
+              _Counter(icon: Icons.schedule, text: l10n.routinesPendingCount(count.pending), color: onContainer),
             ],
           ),
         ],

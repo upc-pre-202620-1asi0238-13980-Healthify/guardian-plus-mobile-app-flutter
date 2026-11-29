@@ -3,6 +3,7 @@ import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// "14:00 · EN 25 MIN · Losartán 50 mg": the next pending routine of the day, tinted in pastel yellow.
 class NextRoutineCard extends StatelessWidget {
@@ -16,7 +17,8 @@ class NextRoutineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final detail = reminder.detailLine;
+    final l10n = context.l10n;
+    final detail = reminder.detailLine(l10n);
     final radius = BorderRadius.circular(GuardianRadius.medium);
 
     return Material(
@@ -30,10 +32,7 @@ class NextRoutineCard extends StatelessWidget {
             borderRadius: radius,
             border: Border.all(color: colors.outline),
             // Yellow fading into white within the first third, as in the prototype
-            gradient: LinearGradient(
-              colors: [RoutineColors.noticeContainer, colors.surface],
-              stops: const [0, 0.3],
-            ),
+            gradient: LinearGradient(colors: [RoutineColors.noticeContainer, colors.surface], stops: const [0, 0.3]),
           ),
           child: Row(
             children: [
@@ -45,7 +44,7 @@ class NextRoutineCard extends StatelessWidget {
                     style: dataLabelStyle.copyWith(color: RoutineColors.onNoticeContainer),
                   ),
                   Text(
-                    timeUntil(reminder.scheduledTime, now),
+                    timeUntil(l10n, reminder.scheduledTime, now),
                     style: dataLabelStyle.copyWith(color: RoutineColors.onNoticeContainer, fontSize: 9, height: 12 / 9),
                   ),
                 ],
@@ -62,7 +61,7 @@ class NextRoutineCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(reminder.displayTitle, style: text.titleSmall?.copyWith(color: colors.onSurface)),
+                    Text(reminder.displayTitle(l10n), style: text.titleSmall?.copyWith(color: colors.onSurface)),
                     if (detail.isNotEmpty)
                       Text(detail, style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
                   ],

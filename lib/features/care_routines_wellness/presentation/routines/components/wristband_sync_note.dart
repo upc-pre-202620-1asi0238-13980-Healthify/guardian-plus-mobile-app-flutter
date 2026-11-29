@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// "Pulsera sincronizada · Hace 1 min", from the last activity sample the wristband sent.
 class WristbandSyncNote extends StatelessWidget {
@@ -18,7 +19,7 @@ class WristbandSyncNote extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(
-            'Pulsera sincronizada · ${relativeTime(lastSyncAt, now)}',
+            context.l10n.routinesWristbandSynced(relativeTime(context.l10n, lastSyncAt, now)),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
         ),

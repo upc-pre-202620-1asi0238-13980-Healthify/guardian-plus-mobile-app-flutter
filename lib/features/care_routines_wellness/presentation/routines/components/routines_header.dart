@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/l10n/l10n.dart';
 
 /// Top bar of the Routines section: avatar of the signed-in member and whose wellbeing is followed.
 class RoutinesHeader extends StatelessWidget {
@@ -39,10 +40,10 @@ class RoutinesHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Bienestar de $careRecipientName',
+                          context.l10n.routinesWellbeingOf(careRecipientName),
                           style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                         ),
-                        Text('Rutinas', style: text.titleLarge?.copyWith(color: colors.onSurface)),
+                        Text(context.l10n.routinesTitle, style: text.titleLarge?.copyWith(color: colors.onSurface)),
                       ],
                     ),
                   ),

@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminde
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_type.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/sleep_cycle_record.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 /// Completed, pending and missed reminders of one group, as counted on the routines screen.
 class RoutineCount {
@@ -37,7 +38,7 @@ class RoutinesState {
 
   final bool isLoading;
   final bool isLoaded;
-  final String? errorMessage;
+  final RoutineMessage? errorMessage;
   final String careRecipientName;
   final List<Reminder> todayReminders;
   final Reminder? nextAppointment;
@@ -83,7 +84,7 @@ class RoutinesState {
   RoutinesState copyWith({
     bool? isLoading,
     bool? isLoaded,
-    ValueGetter<String?>? errorMessage,
+    ValueGetter<RoutineMessage?>? errorMessage,
     List<Reminder>? todayReminders,
     ValueGetter<Reminder?>? nextAppointment,
     ValueGetter<HydrationPlan?>? hydrationPlan,
