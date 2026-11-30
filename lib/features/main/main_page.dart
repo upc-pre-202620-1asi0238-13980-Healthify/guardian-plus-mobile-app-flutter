@@ -15,8 +15,7 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/live_v
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
 import 'package:guardian_plus_app/features/main/guardian_bottom_bar.dart';
 import 'package:guardian_plus_app/features/main/top_level_destination.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_page.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
+import 'package:guardian_plus_app/features/mobility_geofencing/presentation/navigation/mobility_geofencing_navigation.dart';
 import 'package:guardian_plus_app/features/profile/presentation/navigation/profile_navigation.dart';
 import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 
@@ -87,7 +86,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       alertHistoryViewModel: getIt<AlertHistoryViewModel>(),
     ),
     RoutinesPage(viewModel: getIt<RoutinesViewModel>()),
-    PerimeterMonitoringPage(viewModel: getIt<PerimeterMonitoringViewModel>()),
+    perimeterMonitoringScreen(),
   ];
 
   @override

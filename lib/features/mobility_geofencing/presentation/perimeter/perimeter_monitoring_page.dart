@@ -11,6 +11,8 @@ import 'package:guardian_plus_app/features/mobility_geofencing/presentation/peri
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/safe_zones/safe_zones_view_model.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/safe_zones/safe_zones_page.dart';
+import 'package:guardian_plus_app/features/subscriptions/domain/entitlement_codes.dart';
+import 'package:guardian_plus_app/features/subscriptions/presentation/plan_gate/plan_gate.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// "Monitoreo perimetral" (US-18, EP04): live position on the map, inside/outside the safe zone, and the exit and
@@ -36,7 +38,12 @@ class _PerimeterMonitoringPageState extends State<PerimeterMonitoringPage> {
   Future<void> _openZones() async {
     await Navigator.push(
       context,
-      MaterialPageRoute<void>(builder: (context) => SafeZonesPage(viewModel: getIt<SafeZonesViewModel>())),
+      MaterialPageRoute<void>(
+        builder: (context) => PlanGate.builder(
+          entitlement: EntitlementCodes.geofencing,
+          builder: (context) => SafeZonesPage(viewModel: getIt<SafeZonesViewModel>()),
+        ),
+      ),
     );
     if (mounted) _viewModel.refresh();
   }
@@ -45,10 +52,13 @@ class _PerimeterMonitoringPageState extends State<PerimeterMonitoringPage> {
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (context) => LocationHistoryPage(
-          getLocationHistory: getIt<GetLocationHistoryUseCase>(),
-          fragileCitizenId: _viewModel.careContext.careRecipientProfileId,
-          careRecipientFirstName: _viewModel.careContext.careRecipientFirstName,
+        builder: (context) => PlanGate.builder(
+          entitlement: EntitlementCodes.locationHistory,
+          builder: (context) => LocationHistoryPage(
+            getLocationHistory: getIt<GetLocationHistoryUseCase>(),
+            fragileCitizenId: _viewModel.careContext.careRecipientProfileId,
+            careRecipientFirstName: _viewModel.careContext.careRecipientFirstName,
+          ),
         ),
       ),
     );
