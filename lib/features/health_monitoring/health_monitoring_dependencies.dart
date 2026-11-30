@@ -9,6 +9,7 @@ import 'package:guardian_plus_app/features/health_monitoring/application/get_liv
 import 'package:guardian_plus_app/features/health_monitoring/application/get_vital_sign_history_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_wearable_devices_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/link_wearable_device_use_case.dart';
+import 'package:guardian_plus_app/features/health_monitoring/application/unlink_wearable_device_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/health_report_repository.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_repository.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/wearable_device_repository.dart';
@@ -67,6 +68,10 @@ void setupHealthMonitoring(GetIt getIt) {
     () => LinkWearableDeviceUseCase(repository: getIt<WearableDeviceRepository>()),
   );
 
+  getIt.registerLazySingleton<UnlinkWearableDeviceUseCase>(
+    () => UnlinkWearableDeviceUseCase(repository: getIt<WearableDeviceRepository>()),
+  );
+
   // Presentation: a factory, so every visit to a screen starts with fresh state and the page disposes it
   getIt.registerFactory<LiveVitalsViewModel>(
     () => LiveVitalsViewModel(
@@ -99,6 +104,7 @@ void setupHealthMonitoring(GetIt getIt) {
   getIt.registerFactory<WearableDetailsViewModel>(
     () => WearableDetailsViewModel(
       getWearableDevices: getIt<GetWearableDevicesUseCase>(),
+      unlinkWearableDevice: getIt<UnlinkWearableDeviceUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );

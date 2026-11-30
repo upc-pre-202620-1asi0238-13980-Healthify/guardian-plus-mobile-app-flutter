@@ -10,4 +10,7 @@ abstract class WearableDeviceRepository {
     required String serialNumber,
     required DeviceType deviceType,
   });
+
+  /// Unlinks a device from its care recipient; its readings stay in the history. 404 if it is not linked.
+  Future<void> unlinkWearableDevice(String wearableDeviceId);
 }

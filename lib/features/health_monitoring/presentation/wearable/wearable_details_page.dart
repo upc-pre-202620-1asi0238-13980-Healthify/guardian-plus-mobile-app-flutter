@@ -6,6 +6,7 @@ import 'package:guardian_plus_app/features/health_monitoring/domain/device_type.
 import 'package:guardian_plus_app/features/health_monitoring/domain/wearable_device.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/link_wearable_sheet.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/link_wearable_view_model.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/unlink_wearable_dialog.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/wearable_details_state.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/wearable_details_view_model.dart';
 
@@ -29,11 +30,18 @@ class _WearableDetailsPageState extends State<WearableDetailsPage> {
     super.dispose();
   }
 
-  // Unlinking is only built in the Kotlin app for now, so here the button announces it
-  void _showComingSoon() {
+  Future<void> _unlink(WearableDevice wearable) async {
+    final confirmed = await showUnlinkWearableDialog(
+      context,
+      serialNumber: wearable.serialNumber,
+      careRecipientFirstName: _viewModel.careContext.careRecipientFirstName,
+    );
+    if (!confirmed) return;
+    final message = await _viewModel.unlink();
+    if (!mounted || message == null) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Próximamente')));
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _link() async {
@@ -70,7 +78,7 @@ class _WearableDetailsPageState extends State<WearableDetailsPage> {
                   _ => [
                     ..._linkedSections(context, wearable, state.careRecipientName),
                     const SizedBox(height: 24),
-                    _UnlinkButton(onTap: _showComingSoon),
+                    _UnlinkButton(isUnlinking: state.isUnlinking, onTap: () => _unlink(wearable)),
                   ],
                 },
               ],
@@ -130,21 +138,24 @@ class _WearableDetailsPageState extends State<WearableDetailsPage> {
 
 /// "Desvincular pulsera": outlined, in the destructive red the app keeps for actions that remove something.
 class _UnlinkButton extends StatelessWidget {
+  final bool isUnlinking;
   final VoidCallback onTap;
 
-  const new({required this.onTap});
+  const new({required this.isUnlinking, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return OutlinedButton.icon(
-      onPressed: onTap,
+      onPressed: isUnlinking ? null : onTap,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
         foregroundColor: colors.error,
         side: BorderSide(color: colors.outline),
       ),
-      icon: const Icon(Icons.link_off, size: 18),
+      icon: isUnlinking
+          ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: colors.error))
+          : const Icon(Icons.link_off, size: 18),
       label: const Text('Desvincular pulsera'),
     );
   }
