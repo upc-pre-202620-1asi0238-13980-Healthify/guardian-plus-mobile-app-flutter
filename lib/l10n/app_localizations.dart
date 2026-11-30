@@ -794,12 +794,6 @@ abstract class AppLocalizations {
   /// **'Current subscription and benefits'**
   String get profileMyPlanSubtitle;
 
-  /// No description provided for @profileMyPlanSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'My plan will be available soon.'**
-  String get profileMyPlanSoon;
-
   /// No description provided for @profilePersonalInfoSection.
   ///
   /// In en, this message translates to:

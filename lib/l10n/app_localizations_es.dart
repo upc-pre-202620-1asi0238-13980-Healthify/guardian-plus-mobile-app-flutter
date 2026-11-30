@@ -375,9 +375,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileMyPlanSubtitle => 'Suscripción y beneficios actuales';
 
   @override
-  String get profileMyPlanSoon => 'Mi plan estará disponible próximamente.';
-
-  @override
   String get profilePersonalInfoSection => 'Información personal';
 
   @override
