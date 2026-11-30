@@ -165,6 +165,7 @@ void setupCareRoutinesWellness(GetIt getIt) {
       getAdherence: getIt<GetAdherenceUseCase>(),
       confirmReminder: getIt<ConfirmReminderUseCase>(),
       markReminderAsMissed: getIt<MarkReminderAsMissedUseCase>(),
+      cancelReminder: getIt<CancelReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
@@ -206,6 +207,7 @@ void setupCareRoutinesWellness(GetIt getIt) {
       getAdherence: getIt<GetAdherenceUseCase>(),
       confirmReminder: getIt<ConfirmReminderUseCase>(),
       scheduleReminder: getIt<ScheduleReminderUseCase>(),
+      cancelReminder: getIt<CancelReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
