@@ -4,6 +4,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/hydrati
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_banner.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_card.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_form_fields.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_form_layout.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_progress_bar.dart';
@@ -63,6 +64,21 @@ class _HydrationPageState extends State<HydrationPage> {
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
                   _HydrationHeroCard(plan: state.plan, goal: state.settings.dailyGoalGlasses),
+                  if (state.dueGlass case final glass?) ...[
+                    const SizedBox(height: 10),
+                    RoutineBanner(
+                      icon: Icons.water_drop_outlined,
+                      title: l10n.hydrationRegisterGlass,
+                      message: l10n.hydrationGlassDue(formatClockTime(glass.scheduledTime)),
+                      tone: RoutineTone.yellow,
+                    ),
+                    const SizedBox(height: 10),
+                    RoutinePrimaryButton(
+                      text: l10n.hydrationRegisterGlass,
+                      isLoading: state.isRegisteringGlass,
+                      onPressed: _viewModel.registerGlass,
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   RoutineSectionTitle(text: l10n.hydrationSettings),
                   const SizedBox(height: 10),
