@@ -23,3 +23,9 @@ final class CareContextOnboardingRequired extends CareContextLoad {
     this.suggestedFullName,
   });
 }
+
+/// The account of the session no longer exists on the platform, so the session
+/// was closed and the user has to sign in again.
+final class CareContextSessionEnded extends CareContextLoad {
+  const CareContextSessionEnded();
+}

@@ -1,15 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/network/api_exception.dart';
+import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/authenticated_session.dart';
 import 'package:guardian_plus_app/features/auth/domain/user_account.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account_not_found_exception.dart';
+import 'package:guardian_plus_app/features/auth/infrastructure/remote/auth_api.dart';
+import 'package:guardian_plus_app/features/auth/infrastructure/repositories/auth_repository_impl.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
 import 'package:guardian_plus_app/features/profile/application/load_care_context_use_case.dart';
 import 'package:guardian_plus_app/features/profile/domain/care_relationship.dart';
 import 'package:guardian_plus_app/features/profile/domain/profile_repository.dart';
 import 'package:guardian_plus_app/features/profile/domain/user_profile.dart';
 import 'package:guardian_plus_app/features/profile/presentation/personal_data/personal_data_view_model.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import '../auth/fakes.dart';
 
@@ -46,8 +53,12 @@ void main() {
   });
 
   group('LoadCareContextUseCase', () {
+    late FakeSessionRepository sessionRepository;
+    late CareContextStore careContextStore;
+
     LoadCareContextUseCase createUseCase() {
-      final sessionRepository = FakeSessionRepository();
+      sessionRepository = FakeSessionRepository();
+      careContextStore = CareContextStore();
       // The id kept on the device is not trusted; the platform resolves the account from the token
       sessionRepository.save(
         AuthenticatedSession(
@@ -62,7 +73,7 @@ void main() {
           repository: authRepository,
         ),
         profileRepository: profileRepository,
-        careContextStore: CareContextStore(),
+        careContextStore: careContextStore,
         signUpNameRepository: FakeSignUpNameRepository(),
       );
     }
@@ -94,6 +105,59 @@ void main() {
         expect(profileRepository.requestedUserIds, isEmpty);
       },
     );
+
+    test('ends the session when its account no longer exists', () async {
+      authRepository.currentAccountFailure = const UserAccountNotFoundException(
+        'Cuenta de usuario no encontrada',
+      );
+      final useCase = createUseCase();
+      careContextStore.save(
+        const CareContext(
+          userAccountId: 'stale-account-id',
+          userFullName: 'María Rojas',
+          careRecipientProfileId: 'elena',
+          careRecipientName: 'Elena Rojas',
+        ),
+      );
+
+      final load = await useCase.execute();
+
+      expect(load, isA<CareContextSessionEnded>());
+      expect(sessionRepository.currentSession(), isNull);
+      expect(careContextStore.current, isNull);
+      expect(profileRepository.requestedUserIds, isEmpty);
+    });
+  });
+
+  group('AuthRepositoryImpl', () {
+    AuthRepositoryImpl repositoryAnswering(int statusCode) =>
+        AuthRepositoryImpl(
+          api: AuthApi(
+            apiClient: ApiClient(
+              client: MockClient(
+                (request) async => http.Response(
+                  '{"code":"NOT_FOUND","message":"Cuenta de usuario no encontrada"}',
+                  statusCode,
+                ),
+              ),
+              baseUrl: 'https://api.test/api/v1/',
+            ),
+          ),
+        );
+
+    test('tells an account that no longer exists apart', () async {
+      await expectLater(
+        repositoryAnswering(404).getCurrentUserAccount(),
+        throwsA(isA<UserAccountNotFoundException>()),
+      );
+    });
+
+    test('keeps any other failure as it is', () async {
+      await expectLater(
+        repositoryAnswering(500).getCurrentUserAccount(),
+        throwsA(isA<ApiException>()),
+      );
+    });
   });
 
   group('PersonalDataViewModel', () {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/features/auth/presentation/login_page.dart';
+import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/main/main_page.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
 import 'package:guardian_plus_app/features/profile/application/load_care_context_use_case.dart';
@@ -66,6 +68,16 @@ class _SessionStartPageState extends State<SessionStartPage> {
               suggestedFullName: result.suggestedFullName,
             ),
           ),
+        );
+
+        return;
+      }
+      if (result is CareContextSessionEnded) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (_) => LoginPage(viewModel: getIt<LoginViewmodel>()),
+          ),
+          (_) => false,
         );
 
         return;

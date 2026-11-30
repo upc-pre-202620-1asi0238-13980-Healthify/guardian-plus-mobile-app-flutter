@@ -92,7 +92,7 @@ class FakeAuthRepository implements AuthRepository {
     email: 'maria@correo.com',
   );
 
-  ApiException? currentAccountFailure;
+  Exception? currentAccountFailure;
 
   @override
   Future<UserAccount> getCurrentUserAccount() async {

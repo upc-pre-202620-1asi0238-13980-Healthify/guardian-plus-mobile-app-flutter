@@ -3,6 +3,7 @@ import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/auth/application/get_current_user_account_use_case.dart';
 import 'package:guardian_plus_app/features/auth/domain/session_repository.dart';
 import 'package:guardian_plus_app/features/auth/domain/sign_up_name_repository.dart';
+import 'package:guardian_plus_app/features/auth/domain/user_account_not_found_exception.dart';
 import 'package:guardian_plus_app/features/profile/application/care_context_load.dart';
 import 'package:guardian_plus_app/features/profile/domain/profile_repository.dart';
 
@@ -29,7 +30,15 @@ class LoadCareContextUseCase {
     }
 
     // The platform says whose the token is; an invalid one ends the session
-    final userAccountId = (await getCurrentUserAccount.execute()).id;
+    final String userAccountId;
+    try {
+      userAccountId = (await getCurrentUserAccount.execute()).id;
+    } on UserAccountNotFoundException {
+      // A valid token of an account that is gone: the session is useless
+      careContextStore.clear();
+      sessionRepository.clear();
+      return const CareContextSessionEnded();
+    }
 
     final userProfile = await profileRepository.findUserProfile(userAccountId);
 
