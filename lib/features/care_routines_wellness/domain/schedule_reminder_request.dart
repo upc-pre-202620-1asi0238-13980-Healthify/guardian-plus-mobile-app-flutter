@@ -12,6 +12,8 @@ class ScheduleReminderRequest {
   final String? location;
   final int? durationMinutes;
   final int leadTimeMinutes;
+  // Medication only: the stock a confirmed dose is discounted from
+  final String? medicationStockId;
   final RecurrenceFrequency frequency;
   // Only for weekly, where the platform requires at least one day (DateTime.monday to DateTime.sunday)
   final Set<int> daysOfWeek;
@@ -26,6 +28,7 @@ class ScheduleReminderRequest {
     this.location,
     this.durationMinutes,
     this.leadTimeMinutes = 0,
+    this.medicationStockId,
     this.frequency = RecurrenceFrequency.once,
     this.daysOfWeek = const {},
   });
