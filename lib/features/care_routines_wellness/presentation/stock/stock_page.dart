@@ -10,6 +10,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_screen_states.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_tone.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_top_bar.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/navigation/care_routines_wellness_navigation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
@@ -33,6 +34,11 @@ class _StockPageState extends State<StockPage> {
     super.dispose();
   }
 
+  Future<void> _openForm() async {
+    final message = await openStockForm(context);
+    if (message != null) _viewModel.onFormResult(message);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,6 +47,7 @@ class _StockPageState extends State<StockPage> {
         title: l10n.routineStockTitle,
         subtitle: l10n.stockSubtitle,
         onBackPressed: () => Navigator.pop(context),
+        action: RoutineTopBarButton(icon: Icons.add, tooltip: l10n.stockNewMedication, onPressed: _openForm),
       ),
       body: RoutineMessageEffect(
         source: _viewModel,
