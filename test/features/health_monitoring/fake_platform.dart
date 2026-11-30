@@ -4,6 +4,12 @@ import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/remote/adherence_api.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/repositories/adherence_repository_impl.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/application/get_alert_history_use_case.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/remote/alert_api.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/repositories/alert_repository_impl.dart';
 import 'package:guardian_plus_app/features/health_monitoring/health_monitoring_dependencies.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -21,11 +27,22 @@ class FakePlatform {
   final List<http.Request> requests = [];
   // Reports the platform already holds, such as the weekly one it compiles every Sunday
   final List<Map<String, dynamic>> reports = [];
+  // What Emergency Alerting and Care Routines answer for the weekly report; null fails that request
+  int? alertsTriggered = 0;
+  ({int due, int confirmed})? medicationDoses = (due: 0, confirmed: 0);
 
-  /// Registers Health Monitoring in the app's service locator, talking to this platform.
+  /// Registers Health Monitoring in the app's service locator, talking to this platform, with the alert history
+  /// and adherence use cases it borrows from the other contexts.
   void install() {
+    final client = ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/');
     getIt
-      ..registerSingleton<ApiClient>(ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/'))
+      ..registerSingleton<ApiClient>(client)
+      ..registerSingleton<GetAlertHistoryUseCase>(
+        GetAlertHistoryUseCase(repository: AlertRepositoryImpl(api: AlertApi(client: client))),
+      )
+      ..registerSingleton<GetAdherenceUseCase>(
+        GetAdherenceUseCase(repository: AdherenceRepositoryImpl(api: AdherenceApi(client: client))),
+      )
       ..registerSingleton<CareContextStore>(
         CareContextStore()..save(const CareContext(
           userAccountId: 'maria',
@@ -57,6 +74,8 @@ class FakePlatform {
       ('POST', 'wearable-devices') => _link(jsonDecode(request.body)),
       ('POST', 'health-reports') => _compile(jsonDecode(request.body)),
       ('GET', 'health-reports/care-recipient/$careRecipientId') => _json(reports),
+      ('GET', 'alerts') => _alerts(),
+      ('GET', 'reminders/citizen/$careRecipientId/adherence') => _adherence(request.url.queryParameters),
       _ => _json({'message': 'Not found'}, 404),
     };
   }
@@ -90,12 +109,33 @@ class FakePlatform {
     ));
   }
 
+  http.Response _alerts() {
+    final total = alertsTriggered;
+    if (total == null) return _json({'message': 'Servicio no disponible'}, 503);
+    return _json({'content': [], 'page': 0, 'size': 1, 'totalElements': total, 'totalPages': total});
+  }
+
+  http.Response _adherence(Map<String, String> query) {
+    final doses = medicationDoses;
+    if (doses == null) return _json({'message': 'Servicio no disponible'}, 503);
+    return _json({
+      'type': query['type'],
+      'from': query['from'],
+      'to': query['to'],
+      'due': doses.due,
+      'confirmed': doses.confirmed,
+      'percentage': doses.due == 0 ? 0 : (doses.confirmed * 100 / doses.due).round(),
+      'days': [],
+    });
+  }
+
   // Same rules as the platform: the period's readings by sign, judged against the live ranges
   http.Response _compile(Map<String, dynamic> body) {
     final start = DateTime.parse(body['periodStart']);
     final end = DateTime.parse(body['periodEnd']);
     final ranges = {
-      for (final sign in _live()['vitalSigns'] as List) sign['vitalSignType']: (sign['normalMinimum'], sign['normalMaximum']),
+      for (final sign in _live()['vitalSigns'] as List)
+        sign['vitalSignType']: (sign['normalMinimum'], sign['normalMaximum']),
     };
     final byType = <String, List<double>>{};
     for (final reading in history) {
@@ -123,7 +163,8 @@ class FakePlatform {
           );
         }(),
     ];
-    return _json(_report(type: 'ON_DEMAND', start: start, end: end, generatedAt: DateTime.now(), summaries: summaries), 201);
+    final report = _report(type: 'ON_DEMAND', start: start, end: end, generatedAt: DateTime.now(), summaries: summaries);
+    return _json(report, 201);
   }
 
   Map<String, dynamic> _report({

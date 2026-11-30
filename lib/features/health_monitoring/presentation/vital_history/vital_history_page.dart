@@ -5,6 +5,8 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/period_average_card.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/reading_item.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/vital_type_filter_row.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/weekly_report_sheet.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_state.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
 
 /// "Salud › Historial": the chosen period of one vital sign and the latest readings of all of them. The Health
@@ -16,10 +18,16 @@ class VitalHistoryPage extends StatelessWidget {
 
   const new({super.key, required this.viewModel, this.shareReport = shareHealthReportPdf});
 
-  void _showComingSoon(BuildContext context) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Próximamente')));
+  Future<void> _openWeeklyReport(BuildContext context) async {
+    final weeklyReport = await viewModel.openWeeklyReport();
+    if (!context.mounted) return;
+    if (weeklyReport == null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(viewModel.state.actionMessage ?? 'No se pudo generar el reporte')));
+      return;
+    }
+    await showWeeklyReportSheet(context, weeklyReport: weeklyReport, careRecipientName: viewModel.careRecipientName);
   }
 
   Future<void> _exportPdf(BuildContext context) async {
@@ -29,7 +37,11 @@ class VitalHistoryPage extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('Preparando el PDF…')));
     try {
-      await shareReport(report: request.report, careRecipientName: viewModel.careRecipientName, metrics: request.metrics);
+      await shareReport(
+        report: request.report,
+        careRecipientName: viewModel.careRecipientName,
+        metrics: request.metrics,
+      );
       messenger.hideCurrentSnackBar();
     } catch (_) {
       messenger
@@ -75,7 +87,6 @@ class VitalHistoryPage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            // The weekly report is not built in this app yet
             Row(
               children: [
                 Expanded(
@@ -91,7 +102,13 @@ class VitalHistoryPage extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: FilledButton(onPressed: () => _showComingSoon(context), child: const Text('Reporte semanal')),
+                  child: FilledButton(
+                    onPressed: state.busyAction == null ? () => _openWeeklyReport(context) : null,
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    child: state.busyAction == ReportAction.weeklyReport
+                        ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Reporte semanal'),
+                  ),
                 ),
               ],
             ),

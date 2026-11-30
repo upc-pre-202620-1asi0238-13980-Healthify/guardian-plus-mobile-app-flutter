@@ -185,7 +185,8 @@ class _PeriodOption extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final subtitle = switch (range) {
       null => 'Elige las fechas',
-      final range => isEmpty ? '${periodText(range.start, range.end)} · sin datos' : periodText(range.start, range.end),
+      final range when isEmpty => '${periodText(range.start, range.end)} · sin datos',
+      final range => periodText(range.start, range.end),
     };
 
     return Material(

@@ -1,6 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/application/get_alert_history_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/generate_health_report_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_health_reports_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_live_vital_signs_use_case.dart';
@@ -21,8 +23,9 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/link_wearable_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/wearable/wearable_details_view_model.dart';
 
-/// Registers Health Monitoring. It expects the core ones (ApiClient, CareContextStore) to be there,
-/// so core/service_locator.dart calls it after _setupCore().
+/// Registers Health Monitoring. It expects the core ones (ApiClient, CareContextStore) to be there, and the
+/// alert history and adherence use cases the weekly report borrows, so core/service_locator.dart calls it after
+/// _setupCore(), setupEmergencyAlerting() and setupCareRoutinesWellness().
 void setupHealthMonitoring(GetIt getIt) {
   // Infrastructure
   getIt.registerLazySingleton<VitalSignApi>(() => VitalSignApi(client: getIt<ApiClient>()));
@@ -79,6 +82,9 @@ void setupHealthMonitoring(GetIt getIt) {
       getVitalSignHistory: getIt<GetVitalSignHistoryUseCase>(),
       getLiveVitalSigns: getIt<GetLiveVitalSignsUseCase>(),
       generateHealthReport: getIt<GenerateHealthReportUseCase>(),
+      getHealthReports: getIt<GetHealthReportsUseCase>(),
+      getAlertHistory: getIt<GetAlertHistoryUseCase>(),
+      getAdherence: getIt<GetAdherenceUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
