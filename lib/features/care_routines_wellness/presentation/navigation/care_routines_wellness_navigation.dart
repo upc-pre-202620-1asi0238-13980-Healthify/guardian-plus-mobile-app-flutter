@@ -22,26 +22,42 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/s
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock_form/stock_form_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock_form/stock_form_view_model.dart';
+import 'package:guardian_plus_app/features/subscriptions/domain/entitlement_codes.dart';
+import 'package:guardian_plus_app/features/subscriptions/presentation/plan_gate/plan_gate.dart';
 
 // Screens of Care Routines & Wellness. Each one gets a fresh view model (registerFactory) and disposes it.
 
 /// Opens the screen of one routine from the routines tab; completes when the user comes back.
 Future<void> openRoutineCategory(BuildContext context, RoutineCategory category) {
+  Widget page(BuildContext context) => switch (category) {
+    RoutineCategory.medication => MedicationPage(viewModel: getIt<MedicationViewModel>()),
+    RoutineCategory.appointments => AppointmentsPage(viewModel: getIt<AppointmentsViewModel>()),
+    RoutineCategory.activity => ActivityPage(viewModel: getIt<ActivityViewModel>()),
+    RoutineCategory.hydration => HydrationPage(viewModel: getIt<HydrationViewModel>()),
+    RoutineCategory.sleep => SleepPage(viewModel: getIt<SleepViewModel>()),
+    RoutineCategory.inactivity => InactivityPage(viewModel: getIt<InactivityViewModel>()),
+    RoutineCategory.stock => StockPage(viewModel: getIt<StockViewModel>()),
+  };
+  final entitlement = _entitlementOf(category);
+
   return Navigator.push<void>(
     context,
     MaterialPageRoute(
-      builder: (context) => switch (category) {
-        RoutineCategory.medication => MedicationPage(viewModel: getIt<MedicationViewModel>()),
-        RoutineCategory.appointments => AppointmentsPage(viewModel: getIt<AppointmentsViewModel>()),
-        RoutineCategory.activity => ActivityPage(viewModel: getIt<ActivityViewModel>()),
-        RoutineCategory.hydration => HydrationPage(viewModel: getIt<HydrationViewModel>()),
-        RoutineCategory.sleep => SleepPage(viewModel: getIt<SleepViewModel>()),
-        RoutineCategory.inactivity => InactivityPage(viewModel: getIt<InactivityViewModel>()),
-        RoutineCategory.stock => StockPage(viewModel: getIt<StockViewModel>()),
-      },
+      builder: (context) =>
+          entitlement == null ? page(context) : PlanGate.builder(entitlement: entitlement, builder: page),
     ),
   );
 }
+
+// Medication and appointment reminders are in every plan (BASIC_REMINDERS)
+String? _entitlementOf(RoutineCategory category) => switch (category) {
+  RoutineCategory.medication || RoutineCategory.appointments => null,
+  RoutineCategory.stock => EntitlementCodes.treatmentAdherence,
+  RoutineCategory.activity ||
+  RoutineCategory.hydration ||
+  RoutineCategory.sleep ||
+  RoutineCategory.inactivity => EntitlementCodes.sleepActivityMonitoring,
+};
 
 /// "Nueva toma". A form goes back to the list below it with the confirmation to show, or null if cancelled.
 Future<RoutineMessage?> openMedicationForm(BuildContext context) {
