@@ -38,6 +38,12 @@ class StockViewModel extends ChangeNotifier implements RoutineMessageSource {
     }
   }
 
+  /// Back from "Nuevo medicamento": confirms it and shows the new medication.
+  Future<void> onFormResult(RoutineMessage message) async {
+    _emit(_state.copyWith(message: () => message));
+    await load();
+  }
+
   /// "Añadir envase": the platform adds a whole package and recalculates the days of supply.
   Future<void> addPackage(MedicationStock stock) async {
     if (_state.restockingId != null) return;
