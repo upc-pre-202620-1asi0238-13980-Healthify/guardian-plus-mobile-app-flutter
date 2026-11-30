@@ -3,9 +3,12 @@ import 'package:flutter/material.dart' show DateUtils;
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_reading.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_type.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/vital_filter.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/export_request.dart';
 
 /// Normal range of a vital sign, both ends included.
 typedef NormalRange = ({double min, double max});
+
+enum ReportAction { exportPdf, weeklyReport }
 
 class VitalHistoryState {
   const new({
@@ -17,6 +20,9 @@ class VitalHistoryState {
     this.selectedType = VitalSignType.hr,
     this.period = HistoryPeriod.week,
     required this.today,
+    this.busyAction,
+    this.emptyRanges = const {},
+    this.actionMessage,
   });
 
   final bool isLoading;
@@ -31,6 +37,12 @@ class VitalHistoryState {
   final HistoryPeriod period;
   // Today on the phone's calendar, at midnight
   final DateTime today;
+  // The report being compiled on the platform, so its button shows progress and is not pressed twice
+  final ReportAction? busyAction;
+  // Ranges the platform said have no readings, marked "sin datos" in the export sheet
+  final Set<ExportRange> emptyRanges;
+  // Why the last report could not be compiled
+  final String? actionMessage;
 
   static const _recentCount = 3;
   static const _hoursPerDay = 24;
@@ -120,6 +132,9 @@ class VitalHistoryState {
     VitalSignType? selectedType,
     HistoryPeriod? period,
     DateTime? today,
+    ValueGetter<ReportAction?>? busyAction,
+    Set<ExportRange>? emptyRanges,
+    ValueGetter<String?>? actionMessage,
   }) {
     return VitalHistoryState(
       isLoading: isLoading ?? this.isLoading,
@@ -130,6 +145,9 @@ class VitalHistoryState {
       selectedType: selectedType ?? this.selectedType,
       period: period ?? this.period,
       today: today ?? this.today,
+      busyAction: busyAction != null ? busyAction() : this.busyAction,
+      emptyRanges: emptyRanges ?? this.emptyRanges,
+      actionMessage: actionMessage != null ? actionMessage() : this.actionMessage,
     );
   }
 }

@@ -3,19 +3,41 @@ import 'package:flutter/material.dart' show DateUtils;
 import 'package:guardian_plus_app/core/network/api_exception.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/adherence.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_type.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/application/get_alert_history_use_case.dart';
+import 'package:guardian_plus_app/features/health_monitoring/application/generate_health_report_use_case.dart';
+import 'package:guardian_plus_app/features/health_monitoring/application/get_health_reports_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_live_vital_signs_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_vital_sign_history_use_case.dart';
+import 'package:guardian_plus_app/features/health_monitoring/domain/health_report.dart';
+import 'package:guardian_plus_app/features/health_monitoring/domain/no_readings_in_period_exception.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_type.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/vital_filter.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/export_request.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_state.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/weekly_report.dart';
 
 /// "Salud › Historial": the readings of the chosen period and the normal ranges to judge them.
 class VitalHistoryViewModel extends ChangeNotifier {
   final GetVitalSignHistoryUseCase getVitalSignHistory;
   final GetLiveVitalSignsUseCase getLiveVitalSigns;
+  final GenerateHealthReportUseCase generateHealthReport;
+  final GetHealthReportsUseCase getHealthReports;
+  final GetAlertHistoryUseCase getAlertHistory;
+  final GetAdherenceUseCase getAdherence;
   final CareContextStore careContextStore;
 
-  new({required this.getVitalSignHistory, required this.getLiveVitalSigns, required this.careContextStore}) {
+  new({
+    required this.getVitalSignHistory,
+    required this.getLiveVitalSigns,
+    required this.generateHealthReport,
+    required this.getHealthReports,
+    required this.getAlertHistory,
+    required this.getAdherence,
+    required this.careContextStore,
+  }) {
     load();
   }
 
@@ -68,6 +90,103 @@ class VitalHistoryViewModel extends ChangeNotifier {
   void selectType(VitalSignType type) {
     _emit(_state.copyWith(selectedType: type));
   }
+
+  String get careRecipientName => _careContext.careRecipientName;
+
+  static const _weekDays = 7;
+
+  /// "Reporte semanal": the platform compiles one every Sunday on its own (US24). The latest one is shown if it
+  /// covers the last week; otherwise the last seven days are compiled now. The sheet adds the alerts triggered
+  /// and the medication adherence of the same days. Null when no report could be had.
+  Future<WeeklyReport?> openWeeklyReport() async {
+    if (_state.busyAction != null) return null;
+    final today = _state.today;
+    final careRecipientId = _careContext.careRecipientProfileId;
+    _emit(_state.copyWith(busyAction: () => ReportAction.weeklyReport, actionMessage: () => null));
+    try {
+      final weekAgo = DateTime(today.year, today.month, today.day - _weekDays);
+      HealthReport? report;
+      try {
+        report = (await getHealthReports.execute(careRecipientId))
+            .where((report) =>
+                report.reportType == HealthReportType.weeklyAutomatic && !report.periodEnd.isBefore(weekAgo))
+            .firstOrNull;
+      } catch (_) {
+        // Without the list, the week is compiled now
+      }
+      report ??= await generateHealthReport.execute(
+        careRecipientProfileId: careRecipientId,
+        generatedByUserId: _careContext.userAccountId,
+        periodStart: DateTime(today.year, today.month, today.day - (_weekDays - 1)),
+        periodEnd: today,
+      );
+
+      // Both are extras of the sheet, so they are asked together and a failure only blanks its own box
+      final (alerts, adherence) = await (_alertsDuring(report), _medicationAdherenceDuring(report)).wait;
+      _emit(_state.copyWith(busyAction: () => null));
+      return WeeklyReport(report: report, alertsTriggered: alerts, medicationAdherence: adherence);
+    } catch (e) {
+      _emit(_state.copyWith(busyAction: () => null, actionMessage: () => _messageOf(e)));
+      return null;
+    }
+  }
+
+  Future<int?> _alertsDuring(HealthReport report) async {
+    try {
+      final end = report.periodEnd;
+      final page = await getAlertHistory.execute(
+        careRecipientProfileId: report.careRecipientProfileId,
+        from: report.periodStart,
+        to: DateTime(end.year, end.month, end.day + 1),
+        size: 1,
+      );
+      return page.totalElements;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<Adherence?> _medicationAdherenceDuring(HealthReport report) async {
+    try {
+      return await getAdherence.execute(
+        personUnderCareId: report.careRecipientProfileId,
+        type: ReminderType.medication,
+        from: report.periodStart,
+        to: report.periodEnd,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// "Generar y exportar PDF": the platform compiles the range, then the page draws the chosen signs. Null when
+  /// it could not be compiled; an empty range is remembered so the sheet marks it "sin datos".
+  Future<ExportRequest?> exportRecord(ExportRange range, Set<VitalSignType> metrics) async {
+    if (_state.busyAction != null || metrics.isEmpty) return null;
+    _emit(_state.copyWith(busyAction: () => ReportAction.exportPdf, actionMessage: () => null));
+    try {
+      final report = await generateHealthReport.execute(
+        careRecipientProfileId: _careContext.careRecipientProfileId,
+        generatedByUserId: _careContext.userAccountId,
+        periodStart: range.start,
+        periodEnd: range.end,
+      );
+      _emit(_state.copyWith(busyAction: () => null));
+      return ExportRequest(report: report, metrics: metrics);
+    } catch (e) {
+      _emit(_state.copyWith(
+        busyAction: () => null,
+        emptyRanges: e is NoReadingsInPeriodException ? {..._state.emptyRanges, range} : null,
+        actionMessage: () => _messageOf(e),
+      ));
+      return null;
+    }
+  }
+
+  static String _messageOf(Object error) => switch (error) {
+    NoReadingsInPeriodException(:final message) || ApiException(:final message) => message,
+    _ => 'No se pudo generar el reporte',
+  };
 
   // Every type of the period is already loaded, so only a new period goes back to the platform
   void applyFilter(VitalFilter filter) {

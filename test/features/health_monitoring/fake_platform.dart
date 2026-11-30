@@ -4,6 +4,12 @@ import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/remote/adherence_api.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/repositories/adherence_repository_impl.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/application/get_alert_history_use_case.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/remote/alert_api.dart';
+import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/repositories/alert_repository_impl.dart';
 import 'package:guardian_plus_app/features/health_monitoring/health_monitoring_dependencies.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -19,11 +25,24 @@ class FakePlatform {
   final List<Map<String, dynamic>> wearables = [];
   final List<Map<String, dynamic>> history = [];
   final List<http.Request> requests = [];
+  // Reports the platform already holds, such as the weekly one it compiles every Sunday
+  final List<Map<String, dynamic>> reports = [];
+  // What Emergency Alerting and Care Routines answer for the weekly report; null fails that request
+  int? alertsTriggered = 0;
+  ({int due, int confirmed})? medicationDoses = (due: 0, confirmed: 0);
 
-  /// Registers Health Monitoring in the app's service locator, talking to this platform.
+  /// Registers Health Monitoring in the app's service locator, talking to this platform, with the alert history
+  /// and adherence use cases it borrows from the other contexts.
   void install() {
+    final client = ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/');
     getIt
-      ..registerSingleton<ApiClient>(ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/'))
+      ..registerSingleton<ApiClient>(client)
+      ..registerSingleton<GetAlertHistoryUseCase>(
+        GetAlertHistoryUseCase(repository: AlertRepositoryImpl(api: AlertApi(client: client))),
+      )
+      ..registerSingleton<GetAdherenceUseCase>(
+        GetAdherenceUseCase(repository: AdherenceRepositoryImpl(api: AdherenceApi(client: client))),
+      )
       ..registerSingleton<CareContextStore>(
         CareContextStore()..save(const CareContext(
           userAccountId: 'maria',
@@ -53,6 +72,10 @@ class FakePlatform {
       ('GET', 'vital-signs/history/$careRecipientId') => _json(history),
       ('GET', 'wearable-devices/care-recipient/$careRecipientId') => _json(wearables),
       ('POST', 'wearable-devices') => _link(jsonDecode(request.body)),
+      ('POST', 'health-reports') => _compile(jsonDecode(request.body)),
+      ('GET', 'health-reports/care-recipient/$careRecipientId') => _json(reports),
+      ('GET', 'alerts') => _alerts(),
+      ('GET', 'reminders/citizen/$careRecipientId/adherence') => _adherence(request.url.queryParameters),
       _ => _json({'message': 'Not found'}, 404),
     };
   }
@@ -65,6 +88,123 @@ class FakePlatform {
     wearables.add(device);
     return _json(device, 201);
   }
+
+  /// Adds a report as the platform would send it; [signs] maps a type to (average, outOfRange, stability).
+  void addReport({
+    required String type,
+    required DateTime start,
+    required DateTime end,
+    required Map<String, (double, int, String)> signs,
+    DateTime? generatedAt,
+  }) {
+    reports.add(_report(
+      type: type,
+      start: start,
+      end: end,
+      generatedAt: generatedAt ?? DateTime.now(),
+      summaries: [
+        for (final MapEntry(key: metric, value: (average, outOfRange, stability)) in signs.entries)
+          _summary(metric, average, average, average, 7, outOfRange, stability),
+      ],
+    ));
+  }
+
+  http.Response _alerts() {
+    final total = alertsTriggered;
+    if (total == null) return _json({'message': 'Servicio no disponible'}, 503);
+    return _json({'content': [], 'page': 0, 'size': 1, 'totalElements': total, 'totalPages': total});
+  }
+
+  http.Response _adherence(Map<String, String> query) {
+    final doses = medicationDoses;
+    if (doses == null) return _json({'message': 'Servicio no disponible'}, 503);
+    return _json({
+      'type': query['type'],
+      'from': query['from'],
+      'to': query['to'],
+      'due': doses.due,
+      'confirmed': doses.confirmed,
+      'percentage': doses.due == 0 ? 0 : (doses.confirmed * 100 / doses.due).round(),
+      'days': [],
+    });
+  }
+
+  // Same rules as the platform: the period's readings by sign, judged against the live ranges
+  http.Response _compile(Map<String, dynamic> body) {
+    final start = DateTime.parse(body['periodStart']);
+    final end = DateTime.parse(body['periodEnd']);
+    final ranges = {
+      for (final sign in _live()['vitalSigns'] as List)
+        sign['vitalSignType']: (sign['normalMinimum'], sign['normalMaximum']),
+    };
+    final byType = <String, List<double>>{};
+    for (final reading in history) {
+      final day = DateTime.parse(reading['measuredAt']).toLocal();
+      final date = DateTime(day.year, day.month, day.day);
+      if (date.isBefore(start) || date.isAfter(end)) continue;
+      byType.putIfAbsent(reading['vitalSignType'], () => []).add((reading['value'] as num).toDouble());
+    }
+    if (byType.isEmpty) {
+      return _json({'message': 'No hay lecturas de signos vitales en el período seleccionado'}, 422);
+    }
+    final summaries = [
+      for (final MapEntry(key: metric, value: values) in byType.entries)
+        () {
+          final (min, max) = ranges[metric]!;
+          final outOfRange = values.where((value) => value < min || value > max).length;
+          return _summary(
+            metric,
+            values.reduce((a, b) => a + b) / values.length,
+            values.reduce((a, b) => a < b ? a : b),
+            values.reduce((a, b) => a > b ? a : b),
+            values.length,
+            outOfRange,
+            outOfRange == 0 ? 'STABLE' : (outOfRange > 3 ? 'RECURRENT' : 'UNSTABLE'),
+          );
+        }(),
+    ];
+    final report = _report(type: 'ON_DEMAND', start: start, end: end, generatedAt: DateTime.now(), summaries: summaries);
+    return _json(report, 201);
+  }
+
+  Map<String, dynamic> _report({
+    required String type,
+    required DateTime start,
+    required DateTime end,
+    required DateTime generatedAt,
+    required List<Map<String, dynamic>> summaries,
+  }) {
+    String date(DateTime day) => day.toIso8601String().substring(0, 10);
+    return {
+      'id': 'report${reports.length}-${requests.length}',
+      'careRecipientProfileId': careRecipientId,
+      'reportType': type,
+      'periodStart': date(start),
+      'periodEnd': date(end),
+      'summaries': summaries,
+      'recurrentAnomaliesCount': summaries.where((summary) => summary['stabilityIndex'] == 'RECURRENT').length,
+      'clinicallyStable': summaries.every((summary) => summary['stabilityIndex'] == 'STABLE'),
+      'generatedAt': generatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  static Map<String, dynamic> _summary(
+    String metric,
+    double average,
+    double min,
+    double max,
+    int readings,
+    int outOfRange,
+    String stability,
+  ) => {
+    'metricType': metric,
+    'averageValue': average,
+    'minValue': min,
+    'maxValue': max,
+    'readingsCount': readings,
+    'outOfRangeCount': outOfRange,
+    'stabilityIndex': stability,
+  };
 
   Map<String, dynamic> _live() {
     final measuredAt = DateTime.now().subtract(const Duration(minutes: 1)).toUtc().toIso8601String();
