@@ -43,6 +43,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/m
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 
 /// Registers Care Routines & Wellness. It expects the core ones (ApiClient, CareContextStore) to be there,
 /// so core/service_locator.dart calls it after _setupCore().
@@ -141,6 +142,13 @@ void setupCareRoutinesWellness(GetIt getIt) {
       getSleepCycleRecords: getIt<GetSleepCycleRecordsUseCase>(),
       getActivityMonitor: getIt<GetActivityMonitorUseCase>(),
       getMedicationStocks: getIt<GetMedicationStocksUseCase>(),
+      careContextStore: getIt<CareContextStore>(),
+    ),
+  );
+
+  getIt.registerFactory<UpcomingRoutinesViewModel>(
+    () => UpcomingRoutinesViewModel(
+      getReminders: getIt<GetRemindersUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
