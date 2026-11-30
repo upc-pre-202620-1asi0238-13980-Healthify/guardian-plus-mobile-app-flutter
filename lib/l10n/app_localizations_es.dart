@@ -1601,6 +1601,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routineErrorRestockMedication => 'No se pudo añadir el envase';
 
   @override
+  String get routineNoticeReminderDeleted => 'Recordatorio eliminado';
+
+  @override
+  String get routineErrorDeleteReminder =>
+      'No se pudo eliminar el recordatorio';
+
+  @override
+  String get routineDeleteReminder => 'Eliminar recordatorio';
+
+  @override
+  String routineDeleteDialogTitle(String title) {
+    return '¿Eliminar $title?';
+  }
+
+  @override
+  String get routineDeleteDialogMessage =>
+      'Se cancelará este recordatorio y, si se repite, también los siguientes.';
+
+  @override
+  String get routineDeleteConfirm => 'Eliminar';
+
+  @override
   String get routineMedicationTitle => 'Medicación';
 
   @override

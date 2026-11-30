@@ -2858,6 +2858,42 @@ abstract class AppLocalizations {
   /// **'Couldn\'t add the package'**
   String get routineErrorRestockMedication;
 
+  /// No description provided for @routineNoticeReminderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder deleted'**
+  String get routineNoticeReminderDeleted;
+
+  /// No description provided for @routineErrorDeleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the reminder'**
+  String get routineErrorDeleteReminder;
+
+  /// No description provided for @routineDeleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder'**
+  String get routineDeleteReminder;
+
+  /// No description provided for @routineDeleteDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String routineDeleteDialogTitle(String title);
+
+  /// No description provided for @routineDeleteDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder will be cancelled and, if it repeats, the following ones too.'**
+  String get routineDeleteDialogMessage;
+
+  /// No description provided for @routineDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get routineDeleteConfirm;
+
   /// No description provided for @routineMedicationTitle.
   ///
   /// In en, this message translates to:

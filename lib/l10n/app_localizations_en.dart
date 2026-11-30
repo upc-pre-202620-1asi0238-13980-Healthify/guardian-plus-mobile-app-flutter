@@ -1596,6 +1596,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineErrorRestockMedication => 'Couldn\'t add the package';
 
   @override
+  String get routineNoticeReminderDeleted => 'Reminder deleted';
+
+  @override
+  String get routineErrorDeleteReminder => 'Couldn\'t delete the reminder';
+
+  @override
+  String get routineDeleteReminder => 'Delete reminder';
+
+  @override
+  String routineDeleteDialogTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String get routineDeleteDialogMessage =>
+      'This reminder will be cancelled and, if it repeats, the following ones too.';
+
+  @override
+  String get routineDeleteConfirm => 'Delete';
+
+  @override
   String get routineMedicationTitle => 'Medication';
 
   @override
