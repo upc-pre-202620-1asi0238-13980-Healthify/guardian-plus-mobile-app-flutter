@@ -9,6 +9,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminde
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/activity/activity_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/activity/activity_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_card.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_delete_dialog.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_form_fields.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_form_layout.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
@@ -114,6 +115,9 @@ class _ActivityList extends StatelessWidget {
             isNext: block.id == state.nextBlock?.id,
             isBusy: state.busyReminderId == block.id,
             onComplete: () => viewModel.completeBlock(block),
+            onDelete: () async {
+              if (await confirmReminderDeletion(context, block.displayTitle(l10n))) viewModel.deleteBlock(block);
+            },
           ),
         ],
         const SizedBox(height: 10),
@@ -193,8 +197,16 @@ class _ActivityBlockItem extends StatelessWidget {
   final bool isNext;
   final bool isBusy;
   final VoidCallback onComplete;
+  final VoidCallback onDelete;
 
-  const new({super.key, required this.block, required this.isNext, required this.isBusy, required this.onComplete});
+  const new({
+    super.key,
+    required this.block,
+    required this.isNext,
+    required this.isBusy,
+    required this.onComplete,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -227,6 +239,9 @@ class _ActivityBlockItem extends StatelessWidget {
       actionLabel: block.canBeConfirmed ? l10n.activityMarkCompleted : null,
       isActionLoading: isBusy,
       onAction: onComplete,
+      // Only what is still ahead can be deleted; done or missed blocks stay in the record
+      onDelete: block.status.isPending ? onDelete : null,
+      deleteTooltip: l10n.routineDeleteReminder,
     );
   }
 }
