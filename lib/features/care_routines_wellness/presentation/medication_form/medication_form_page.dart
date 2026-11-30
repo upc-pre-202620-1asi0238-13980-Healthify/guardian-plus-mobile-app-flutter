@@ -174,6 +174,11 @@ class _MedicationFormPageState extends State<MedicationFormPage> {
                     icon: Icons.schedule,
                     text: l10n.medicationFormReissueInfo(CareRoutinePolicies.reminderReissueTolerance.inMinutes),
                   ),
+                  if (_viewModel.state.stockFor(_name) case final stock?)
+                    RoutineInfoLine(
+                      icon: Icons.layers_outlined,
+                      text: l10n.medicationFormStockLinked(stock.medicationName),
+                    ),
                 ],
               ),
             ],
