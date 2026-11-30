@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_stripe/flutter_stripe.dart'
+    show FailureCode, LocalizedErrorMessage, StripeException;
 import 'package:guardian_plus_app/features/subscriptions/domain/subscription.dart';
 import 'package:guardian_plus_app/features/subscriptions/domain/subscription_repository.dart';
 import 'package:guardian_plus_app/features/subscriptions/infrastructure/payments/stripe_payment_service.dart';
@@ -398,6 +400,24 @@ void main() {
       expect(viewModel.message, PlanMessage.paymentCancelled);
       expect(viewModel.canSelectPlan(premium), isTrue);
       expect(viewModel.canSelectPlan(basic), isFalse);
+    });
+
+    test('reports a failure when the payment sheet fails', () async {
+      paymentService.onPresent = () => throw const StripeException(
+        error: LocalizedErrorMessage(
+          code: FailureCode.Failed,
+          message: 'Invalid API Key provided',
+        ),
+      );
+
+      await viewModel.load();
+      await viewModel.selectPlan(premium);
+
+      expect(paymentService.presentations, 1);
+      expect(viewModel.current?.isPending, isTrue);
+      expect(viewModel.awaitingConfirmation, isFalse);
+      expect(viewModel.message, PlanMessage.failed);
+      expect(viewModel.canSelectPlan(premium), isTrue);
     });
 
     test('resumes an existing pending subscription', () async {
