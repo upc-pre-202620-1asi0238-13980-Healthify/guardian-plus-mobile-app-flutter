@@ -19,6 +19,8 @@ class FakePlatform {
   final List<Map<String, dynamic>> wearables = [];
   final List<Map<String, dynamic>> history = [];
   final List<http.Request> requests = [];
+  // Reports the platform already holds, such as the weekly one it compiles every Sunday
+  final List<Map<String, dynamic>> reports = [];
 
   /// Registers Health Monitoring in the app's service locator, talking to this platform.
   void install() {
@@ -53,6 +55,8 @@ class FakePlatform {
       ('GET', 'vital-signs/history/$careRecipientId') => _json(history),
       ('GET', 'wearable-devices/care-recipient/$careRecipientId') => _json(wearables),
       ('POST', 'wearable-devices') => _link(jsonDecode(request.body)),
+      ('POST', 'health-reports') => _compile(jsonDecode(request.body)),
+      ('GET', 'health-reports/care-recipient/$careRecipientId') => _json(reports),
       _ => _json({'message': 'Not found'}, 404),
     };
   }
@@ -65,6 +69,101 @@ class FakePlatform {
     wearables.add(device);
     return _json(device, 201);
   }
+
+  /// Adds a report as the platform would send it; [signs] maps a type to (average, outOfRange, stability).
+  void addReport({
+    required String type,
+    required DateTime start,
+    required DateTime end,
+    required Map<String, (double, int, String)> signs,
+    DateTime? generatedAt,
+  }) {
+    reports.add(_report(
+      type: type,
+      start: start,
+      end: end,
+      generatedAt: generatedAt ?? DateTime.now(),
+      summaries: [
+        for (final MapEntry(key: metric, value: (average, outOfRange, stability)) in signs.entries)
+          _summary(metric, average, average, average, 7, outOfRange, stability),
+      ],
+    ));
+  }
+
+  // Same rules as the platform: the period's readings by sign, judged against the live ranges
+  http.Response _compile(Map<String, dynamic> body) {
+    final start = DateTime.parse(body['periodStart']);
+    final end = DateTime.parse(body['periodEnd']);
+    final ranges = {
+      for (final sign in _live()['vitalSigns'] as List) sign['vitalSignType']: (sign['normalMinimum'], sign['normalMaximum']),
+    };
+    final byType = <String, List<double>>{};
+    for (final reading in history) {
+      final day = DateTime.parse(reading['measuredAt']).toLocal();
+      final date = DateTime(day.year, day.month, day.day);
+      if (date.isBefore(start) || date.isAfter(end)) continue;
+      byType.putIfAbsent(reading['vitalSignType'], () => []).add((reading['value'] as num).toDouble());
+    }
+    if (byType.isEmpty) {
+      return _json({'message': 'No hay lecturas de signos vitales en el período seleccionado'}, 422);
+    }
+    final summaries = [
+      for (final MapEntry(key: metric, value: values) in byType.entries)
+        () {
+          final (min, max) = ranges[metric]!;
+          final outOfRange = values.where((value) => value < min || value > max).length;
+          return _summary(
+            metric,
+            values.reduce((a, b) => a + b) / values.length,
+            values.reduce((a, b) => a < b ? a : b),
+            values.reduce((a, b) => a > b ? a : b),
+            values.length,
+            outOfRange,
+            outOfRange == 0 ? 'STABLE' : (outOfRange > 3 ? 'RECURRENT' : 'UNSTABLE'),
+          );
+        }(),
+    ];
+    return _json(_report(type: 'ON_DEMAND', start: start, end: end, generatedAt: DateTime.now(), summaries: summaries), 201);
+  }
+
+  Map<String, dynamic> _report({
+    required String type,
+    required DateTime start,
+    required DateTime end,
+    required DateTime generatedAt,
+    required List<Map<String, dynamic>> summaries,
+  }) {
+    String date(DateTime day) => day.toIso8601String().substring(0, 10);
+    return {
+      'id': 'report${reports.length}-${requests.length}',
+      'careRecipientProfileId': careRecipientId,
+      'reportType': type,
+      'periodStart': date(start),
+      'periodEnd': date(end),
+      'summaries': summaries,
+      'recurrentAnomaliesCount': summaries.where((summary) => summary['stabilityIndex'] == 'RECURRENT').length,
+      'clinicallyStable': summaries.every((summary) => summary['stabilityIndex'] == 'STABLE'),
+      'generatedAt': generatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  static Map<String, dynamic> _summary(
+    String metric,
+    double average,
+    double min,
+    double max,
+    int readings,
+    int outOfRange,
+    String stability,
+  ) => {
+    'metricType': metric,
+    'averageValue': average,
+    'minValue': min,
+    'maxValue': max,
+    'readingsCount': readings,
+    'outOfRangeCount': outOfRange,
+    'stabilityIndex': stability,
+  };
 
   Map<String, dynamic> _live() {
     final measuredAt = DateTime.now().subtract(const Duration(minutes: 1)).toUtc().toIso8601String();
