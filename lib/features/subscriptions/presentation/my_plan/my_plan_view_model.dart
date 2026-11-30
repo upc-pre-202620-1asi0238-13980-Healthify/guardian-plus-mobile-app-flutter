@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_stripe/flutter_stripe.dart' show StripeException;
 import 'package:guardian_plus_app/features/subscriptions/domain/subscription.dart';
 import 'package:guardian_plus_app/features/subscriptions/domain/subscription_repository.dart';
 import 'package:guardian_plus_app/features/subscriptions/infrastructure/payments/stripe_payment_service.dart';
@@ -381,7 +382,17 @@ class MyPlanViewModel extends ChangeNotifier {
     if (_disposed) return;
 
     if (payment.canPresentPaymentSheet) {
-      final outcome = await paymentService.present(payment);
+      final PaymentSheetOutcome outcome;
+
+      try {
+        outcome = await paymentService.present(payment);
+      } on StripeException {
+        // Stripe reports these when the PaymentSheet cannot load, such as an
+        // invalid key, so no payment exists to wait for. Other errors stay
+        // uncertain because the payment may have been confirmed.
+        await _clearConfirmation();
+        rethrow;
+      }
 
       if (_disposed) return;
 
