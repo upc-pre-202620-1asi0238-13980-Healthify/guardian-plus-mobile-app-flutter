@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/features/auth/presentation/logout_dialog.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/navigation/care_routines_wellness_navigation.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routine_category.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/error_state.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/live_vitals_state.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/home/components/care_recipient_card.dart';
@@ -27,7 +30,11 @@ import 'package:guardian_plus_app/l10n/l10n.dart';
 class HomePage extends StatefulWidget {
   final Future<void> Function()? onProfileTap;
   final LiveVitalsViewModel viewModel;
+  // "Lo próximo" comes from Care Routines & Wellness
+  final UpcomingRoutinesViewModel upcomingViewModel;
   final VoidCallback onSeeVitalsTap;
+  // "Ver agenda" opens the routines tab of the shell
+  final VoidCallback onSeeScheduleTap;
   final VoidCallback onAlertsTap;
   // Signing out belongs to the shell, which goes back to the login
   final VoidCallback onLogout;
@@ -36,7 +43,9 @@ class HomePage extends StatefulWidget {
     super.key,
     this.onProfileTap,
     required this.viewModel,
+    required this.upcomingViewModel,
     required this.onSeeVitalsTap,
+    required this.onSeeScheduleTap,
     required this.onAlertsTap,
     required this.onLogout,
   });
@@ -47,12 +56,20 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late final LiveVitalsViewModel _viewModel = widget.viewModel;
+  late final UpcomingRoutinesViewModel _upcomingViewModel = widget.upcomingViewModel;
 
   @override
   void dispose() {
-    // The page owns its view model (registerFactory)
+    // The page owns its view models (registerFactory)
     _viewModel.dispose();
+    _upcomingViewModel.dispose();
     super.dispose();
+  }
+
+  // A dose confirmed or a routine scheduled there shows up here when coming back
+  Future<void> _openRoutine(RoutineCategory category) async {
+    await openRoutineCategory(context, category);
+    if (mounted) _upcomingViewModel.load();
   }
 
   void _showComingSoon() {
@@ -141,9 +158,12 @@ class _HomePageState extends State<HomePage> {
               ),
               _ => _HomeContent(
                 viewModel: _viewModel,
+                upcomingViewModel: _upcomingViewModel,
                 onBellTap: widget.onAlertsTap,
                 onAvatarTap: _openAccount,
                 onSeeVitalsTap: widget.onSeeVitalsTap,
+                onSeeScheduleTap: widget.onSeeScheduleTap,
+                onRoutineTap: _openRoutine,
                 onComingSoon: _showComingSoon,
                 onLinkWristbandTap: _linkWristband,
                 onWristbandTap: _openWristband,
@@ -160,9 +180,12 @@ class _HomePageState extends State<HomePage> {
 
 class _HomeContent extends StatelessWidget {
   final LiveVitalsViewModel viewModel;
+  final UpcomingRoutinesViewModel upcomingViewModel;
   final VoidCallback onBellTap;
   final VoidCallback onAvatarTap;
   final VoidCallback onSeeVitalsTap;
+  final VoidCallback onSeeScheduleTap;
+  final ValueChanged<RoutineCategory> onRoutineTap;
   final VoidCallback onComingSoon;
   final VoidCallback onLinkWristbandTap;
   final VoidCallback onWristbandTap;
@@ -171,9 +194,12 @@ class _HomeContent extends StatelessWidget {
 
   const new({
     required this.viewModel,
+    required this.upcomingViewModel,
     required this.onBellTap,
     required this.onAvatarTap,
     required this.onSeeVitalsTap,
+    required this.onSeeScheduleTap,
+    required this.onRoutineTap,
     required this.onComingSoon,
     required this.onLinkWristbandTap,
     required this.onWristbandTap,
@@ -229,9 +255,29 @@ class _HomeContent extends StatelessWidget {
           now: state.now,
         ),
         gap,
-        SectionTitle(title: 'Lo próximo', action: 'Ver agenda', onActionTap: onComingSoon),
+        SectionTitle(
+          title: context.l10n.homeUpcomingTitle,
+          action: context.l10n.homeSeeSchedule,
+          onActionTap: onSeeScheduleTap,
+        ),
         gap,
-        const UpcomingCard(),
+        ListenableBuilder(
+          listenable: upcomingViewModel,
+          builder: (context, child) {
+            final upcoming = upcomingViewModel.state;
+            // Hidden until the first day arrives, so the home never shows a made-up routine
+            if (!upcoming.isLoaded) return const SizedBox.shrink();
+            final next = upcoming.nextReminder;
+            return UpcomingCard(
+              next: next,
+              today: upcoming.today,
+              now: upcoming.now,
+              onNextTap: () {
+                if (next != null) onRoutineTap(RoutineCategory.of(next.type));
+              },
+            );
+          },
+        ),
       ],
     );
   }

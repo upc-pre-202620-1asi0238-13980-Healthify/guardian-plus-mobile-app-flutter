@@ -14,6 +14,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/application/ge
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_reminders_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_sleep_cycle_records_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/mark_reminder_as_missed_use_case.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/register_medication_stock_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/schedule_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/activity_monitor_repository.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/adherence_repository.dart';
@@ -43,6 +44,8 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/m
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock_form/stock_form_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 
 /// Registers Care Routines & Wellness. It expects the core ones (ApiClient, CareContextStore) to be there,
 /// so core/service_locator.dart calls it after _setupCore().
@@ -113,6 +116,10 @@ void setupCareRoutinesWellness(GetIt getIt) {
     () => GetMedicationStocksUseCase(repository: getIt<MedicationStockRepository>()),
   );
 
+  getIt.registerLazySingleton<RegisterMedicationStockUseCase>(
+    () => RegisterMedicationStockUseCase(repository: getIt<MedicationStockRepository>()),
+  );
+
   getIt.registerLazySingleton<ConfirmMedicationAcquisitionUseCase>(
     () => ConfirmMedicationAcquisitionUseCase(repository: getIt<MedicationStockRepository>()),
   );
@@ -145,12 +152,20 @@ void setupCareRoutinesWellness(GetIt getIt) {
     ),
   );
 
+  getIt.registerFactory<UpcomingRoutinesViewModel>(
+    () => UpcomingRoutinesViewModel(
+      getReminders: getIt<GetRemindersUseCase>(),
+      careContextStore: getIt<CareContextStore>(),
+    ),
+  );
+
   getIt.registerFactory<MedicationViewModel>(
     () => MedicationViewModel(
       getReminders: getIt<GetRemindersUseCase>(),
       getAdherence: getIt<GetAdherenceUseCase>(),
       confirmReminder: getIt<ConfirmReminderUseCase>(),
       markReminderAsMissed: getIt<MarkReminderAsMissedUseCase>(),
+      cancelReminder: getIt<CancelReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
@@ -158,6 +173,7 @@ void setupCareRoutinesWellness(GetIt getIt) {
   getIt.registerFactory<MedicationFormViewModel>(
     () => MedicationFormViewModel(
       scheduleReminder: getIt<ScheduleReminderUseCase>(),
+      getMedicationStocks: getIt<GetMedicationStocksUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
@@ -181,6 +197,8 @@ void setupCareRoutinesWellness(GetIt getIt) {
     () => HydrationViewModel(
       getHydrationPlan: getIt<GetHydrationPlanUseCase>(),
       configureHydrationPlan: getIt<ConfigureHydrationPlanUseCase>(),
+      getReminders: getIt<GetRemindersUseCase>(),
+      confirmReminder: getIt<ConfirmReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
@@ -191,6 +209,7 @@ void setupCareRoutinesWellness(GetIt getIt) {
       getAdherence: getIt<GetAdherenceUseCase>(),
       confirmReminder: getIt<ConfirmReminderUseCase>(),
       scheduleReminder: getIt<ScheduleReminderUseCase>(),
+      cancelReminder: getIt<CancelReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
@@ -215,6 +234,13 @@ void setupCareRoutinesWellness(GetIt getIt) {
     () => StockViewModel(
       getMedicationStocks: getIt<GetMedicationStocksUseCase>(),
       confirmMedicationAcquisition: getIt<ConfirmMedicationAcquisitionUseCase>(),
+      careContextStore: getIt<CareContextStore>(),
+    ),
+  );
+
+  getIt.registerFactory<StockFormViewModel>(
+    () => StockFormViewModel(
+      registerMedicationStock: getIt<RegisterMedicationStockUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );

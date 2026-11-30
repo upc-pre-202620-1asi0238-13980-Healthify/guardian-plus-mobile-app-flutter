@@ -375,9 +375,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileMyPlanSubtitle => 'Suscripción y beneficios actuales';
 
   @override
-  String get profileMyPlanSoon => 'Mi plan estará disponible próximamente.';
-
-  @override
   String get profilePersonalInfoSection => 'Información personal';
 
   @override
@@ -1601,6 +1598,42 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routineErrorRestockMedication => 'No se pudo añadir el envase';
 
   @override
+  String get routineNoticeReminderDeleted => 'Recordatorio eliminado';
+
+  @override
+  String get routineErrorDeleteReminder =>
+      'No se pudo eliminar el recordatorio';
+
+  @override
+  String get routineNoticeGlassRegistered => 'Vaso registrado';
+
+  @override
+  String get routineErrorRegisterGlass => 'No se pudo registrar el vaso';
+
+  @override
+  String get hydrationRegisterGlass => 'Registrar vaso tomado';
+
+  @override
+  String hydrationGlassDue(String time) {
+    return 'El recordatorio de las $time espera confirmación';
+  }
+
+  @override
+  String get routineDeleteReminder => 'Eliminar recordatorio';
+
+  @override
+  String routineDeleteDialogTitle(String title) {
+    return '¿Eliminar $title?';
+  }
+
+  @override
+  String get routineDeleteDialogMessage =>
+      'Se cancelará este recordatorio y, si se repite, también los siguientes.';
+
+  @override
+  String get routineDeleteConfirm => 'Eliminar';
+
+  @override
   String get routineMedicationTitle => 'Medicación';
 
   @override
@@ -1761,6 +1794,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get routinesTodayInProgress => 'Tu día está en marcha';
+
+  @override
+  String get homeUpcomingTitle => 'Lo próximo';
+
+  @override
+  String get homeSeeSchedule => 'Ver agenda';
+
+  @override
+  String get homeNoPendingRoutines => 'No quedan rutinas pendientes hoy';
 
   @override
   String routinesCompletedOfTotal(int completed, int total) {
@@ -2470,7 +2512,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stockEmptyMessage =>
-      'Los medicamentos aparecerán aquí cuando se registre su stock.';
+      'Agrega un medicamento con + para llevar la cuenta de sus dosis.';
+
+  @override
+  String get routineNoticeStockRegistered => 'Medicamento añadido al stock';
+
+  @override
+  String get routineErrorRegisterStock => 'No se pudo registrar el medicamento';
+
+  @override
+  String get stockNewMedication => 'Nuevo medicamento';
+
+  @override
+  String get stockFormSubtitle => 'Lleva la cuenta de las dosis disponibles';
+
+  @override
+  String get stockFormSave => 'Guardar medicamento';
+
+  @override
+  String get stockFormStockSection => 'Stock';
+
+  @override
+  String get stockFormDailyConsumption => 'Dosis por día';
+
+  @override
+  String get stockFormDailyConsumptionHint => 'Ej. 2';
+
+  @override
+  String get stockFormDailyConsumptionError => 'Ingresa un número mayor que 0';
+
+  @override
+  String get stockFormPackageSize => 'Dosis por envase';
+
+  @override
+  String get stockFormPackageSizeHint => 'Ej. 30';
+
+  @override
+  String get stockFormPackageSizeError =>
+      'Ingresa un número entero mayor que 0';
+
+  @override
+  String get stockFormInitialDoses => 'Dosis disponibles hoy';
+
+  @override
+  String get stockFormInitialDosesHint =>
+      'Déjalo vacío para contar un envase completo';
+
+  @override
+  String get stockFormInitialDosesError => 'Ingresa un número entero, 0 o más';
+
+  @override
+  String medicationFormStockLinked(String name) {
+    return 'Las tomas confirmadas se descuentan del stock de $name';
+  }
 
   @override
   String get stockRestockTitle => 'Reposición recomendada';

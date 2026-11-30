@@ -4,6 +4,7 @@ import 'package:guardian_plus_app/features/care_routines_wellness/domain/care_ro
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_banner.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_delete_dialog.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_card.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_labels.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
@@ -58,6 +59,10 @@ class _MedicationPageState extends State<MedicationPage> {
     if (confirmed == true) _viewModel.markDoseAsMissed(dose);
   }
 
+  Future<void> _deleteDose(Reminder dose) async {
+    if (await confirmReminderDeletion(context, dose.displayTitle(context.l10n))) _viewModel.deleteDose(dose);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -86,6 +91,7 @@ class _MedicationPageState extends State<MedicationPage> {
                 onAddDose: _openForm,
                 onConfirmDose: _viewModel.confirmDose,
                 onReviewDose: _reviewDose,
+                onDeleteDose: _deleteDose,
               ),
             };
           },
@@ -101,6 +107,7 @@ class _MedicationList extends StatelessWidget {
   final VoidCallback onAddDose;
   final ValueChanged<Reminder> onConfirmDose;
   final ValueChanged<Reminder> onReviewDose;
+  final ValueChanged<Reminder> onDeleteDose;
 
   const new({
     required this.state,
@@ -108,6 +115,7 @@ class _MedicationList extends StatelessWidget {
     required this.onAddDose,
     required this.onConfirmDose,
     required this.onReviewDose,
+    required this.onDeleteDose,
   });
 
   @override
@@ -145,6 +153,7 @@ class _MedicationList extends StatelessWidget {
             isNext: dose.id == nextDose?.id,
             isBusy: state.busyReminderId == dose.id,
             onConfirm: () => onConfirmDose(dose),
+            onDelete: () => onDeleteDose(dose),
           ),
         ],
         for (final dose in state.unconfirmedDoses) ...[
@@ -196,8 +205,16 @@ class _DoseItem extends StatelessWidget {
   final bool isNext;
   final bool isBusy;
   final VoidCallback onConfirm;
+  final VoidCallback onDelete;
 
-  const new({super.key, required this.dose, required this.isNext, required this.isBusy, required this.onConfirm});
+  const new({
+    super.key,
+    required this.dose,
+    required this.isNext,
+    required this.isBusy,
+    required this.onConfirm,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -222,6 +239,9 @@ class _DoseItem extends StatelessWidget {
       actionLabel: dose.canBeConfirmed ? l10n.medicationConfirmDose : null,
       isActionLoading: isBusy,
       onAction: onConfirm,
+      // Only what is still ahead can be deleted; taken or missed doses stay in the record
+      onDelete: dose.status.isPending ? onDelete : null,
+      deleteTooltip: l10n.routineDeleteReminder,
     );
   }
 }

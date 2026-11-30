@@ -20,6 +20,8 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/s
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/sleep/sleep_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock/stock_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock_form/stock_form_page.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/stock_form/stock_form_view_model.dart';
 
 // Screens of Care Routines & Wellness. Each one gets a fresh view model (registerFactory) and disposes it.
 
@@ -46,6 +48,14 @@ Future<RoutineMessage?> openMedicationForm(BuildContext context) {
   return Navigator.push<RoutineMessage>(
     context,
     MaterialPageRoute(builder: (context) => MedicationFormPage(viewModel: getIt<MedicationFormViewModel>())),
+  );
+}
+
+/// "Nuevo medicamento" of the stock, with the confirmation to show, or null if cancelled.
+Future<RoutineMessage?> openStockForm(BuildContext context) {
+  return Navigator.push<RoutineMessage>(
+    context,
+    MaterialPageRoute(builder: (context) => StockFormPage(viewModel: getIt<StockFormViewModel>())),
   );
 }
 

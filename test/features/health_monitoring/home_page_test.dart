@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/theme.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/home/home_page.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/live_vitals_view_model.dart';
 import 'package:guardian_plus_app/l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ void main() {
 
   Widget app({
     VoidCallback? onSeeVitals,
+    VoidCallback? onSeeSchedule,
     VoidCallback? onLogout,
     Future<void> Function()? onProfileTap,
   }) => MaterialApp(
@@ -28,7 +30,9 @@ void main() {
     theme: GuardianTheme.light(),
     home: HomePage(
       viewModel: getIt<LiveVitalsViewModel>(),
+      upcomingViewModel: getIt<UpcomingRoutinesViewModel>(),
       onSeeVitalsTap: onSeeVitals ?? () {},
+      onSeeScheduleTap: onSeeSchedule ?? () {},
       onAlertsTap: () {},
       onLogout: onLogout ?? () {},
       onProfileTap: onProfileTap,
@@ -179,6 +183,54 @@ void main() {
     expect(find.text('Servicio no disponible'), findsOneWidget);
     expect(find.text('GP-ESP32-S3-0100'), findsOneWidget);
     expect(platform.wearables, hasLength(1));
+  });
+
+  testWidgets("'Lo próximo' shows today's next routine and progress from Care Routines", (tester) async {
+    platform
+      ..addReminder(type: 'MEDICATION', title: 'Metformina', hour: 0, status: 'CONFIRMED', dosage: '850 mg')
+      ..addReminder(type: 'MEDICATION', title: 'Losartán', hour: 23, minute: 59, dosage: '50 mg')
+      // Hydration follows its own plan, so it neither comes next nor counts towards the day
+      ..addReminder(type: 'HYDRATION', title: 'Agua', hour: 23, minute: 58);
+    var seeSchedule = 0;
+
+    await tester.pumpWidget(app(onSeeSchedule: () => seeSchedule++));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('1 de 2 rutinas completadas'), 200);
+
+    expect(find.text('Lo próximo'), findsOneWidget);
+    expect(find.textContaining('Losartán'), findsOneWidget);
+    expect(find.textContaining('23:59'), findsOneWidget);
+    expect(find.text('50%'), findsOneWidget);
+    // Nothing of the old static card is left
+    expect(find.textContaining('Losartán 50 mg · 1 tableta'), findsNothing);
+    expect(find.text('3 de 4 rutinas completadas'), findsNothing);
+    final reminderRequest = platform.requests.lastWhere(
+      (request) => request.url.path == '/api/v1/reminders/citizen/$careRecipientId',
+    );
+    expect(reminderRequest.url.queryParameters.keys, containsAll(['from', 'to']));
+
+    await tester.tap(find.text('Ver agenda'));
+    expect(seeSchedule, 1);
+  });
+
+  testWidgets("'Lo próximo' says when the day has no routines", (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Sin rutinas para hoy'), 200);
+
+    expect(find.text('Sin rutinas para hoy'), findsOneWidget);
+    expect(find.textContaining('rutinas completadas'), findsNothing);
+  });
+
+  testWidgets("'Lo próximo' says when every routine of the day is done", (tester) async {
+    platform.addReminder(type: 'PHYSICAL_ACTIVITY', title: 'Caminata', hour: 0, status: 'CONFIRMED');
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('No quedan rutinas pendientes hoy'), 200);
+
+    expect(find.text('1 de 1 rutinas completadas'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
   });
 
   testWidgets('the avatar opens the profile entry point', (tester) async {

@@ -42,6 +42,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
         location: _blankToNull(request.location),
         durationMinutes: request.durationMinutes,
         leadTimeMinutes: request.leadTimeMinutes,
+        medicationStockId: request.medicationStockId,
         recurrence: RecurrenceDto(
           frequency: request.frequency.toApi(),
           daysOfWeek: request.daysOfWeek.isEmpty ? null : request.daysOfWeek.map(DayOfWeekMapper.toApi).toList(),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/hydration_plan.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/common/routine_message.dart';
 
 /// What the settings show; before the first plan exists, the defaults the first change will create.
@@ -52,6 +53,8 @@ class HydrationState {
     this.plan,
     this.settings = HydrationSettings.defaults,
     this.isSaving = false,
+    this.todayReminders = const [],
+    this.isRegisteringGlass = false,
     this.message,
   });
 
@@ -62,7 +65,18 @@ class HydrationState {
   final HydrationPlan? plan;
   final HydrationSettings settings;
   final bool isSaving;
+  // Today's hydration reminders; a glass counts once its reminder is confirmed
+  final List<Reminder> todayReminders;
+  final bool isRegisteringGlass;
   final RoutineMessage? message;
+
+  /// The reminder already sent to the wristband and still waiting for the glass, if any. The platform only
+  /// accepts confirming a reminder once it was issued.
+  Reminder? get dueGlass {
+    final due = todayReminders.where((reminder) => reminder.canBeConfirmed).toList()
+      ..sort((a, b) => a.scheduledTime.compareTo(b.scheduledTime));
+    return due.firstOrNull;
+  }
 
   // Nullable fields take a function, so copyWith can also set them back to null
   HydrationState copyWith({
@@ -72,6 +86,8 @@ class HydrationState {
     ValueGetter<HydrationPlan?>? plan,
     HydrationSettings? settings,
     bool? isSaving,
+    List<Reminder>? todayReminders,
+    bool? isRegisteringGlass,
     ValueGetter<RoutineMessage?>? message,
   }) {
     return HydrationState(
@@ -81,6 +97,8 @@ class HydrationState {
       plan: plan != null ? plan() : this.plan,
       settings: settings ?? this.settings,
       isSaving: isSaving ?? this.isSaving,
+      todayReminders: todayReminders ?? this.todayReminders,
+      isRegisteringGlass: isRegisteringGlass ?? this.isRegisteringGlass,
       message: message != null ? message() : this.message,
     );
   }

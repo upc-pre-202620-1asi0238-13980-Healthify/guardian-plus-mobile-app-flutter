@@ -19,6 +19,9 @@ class RoutineTimelineItem extends StatelessWidget {
   final IconData actionIcon;
   final bool isActionLoading;
   final VoidCallback? onAction;
+  // A pending block can be deleted; null hides the button
+  final VoidCallback? onDelete;
+  final String? deleteTooltip;
 
   const new({
     super.key,
@@ -33,6 +36,8 @@ class RoutineTimelineItem extends StatelessWidget {
     this.actionIcon = Icons.check,
     this.isActionLoading = false,
     this.onAction,
+    this.onDelete,
+    this.deleteTooltip,
   });
 
   @override
@@ -93,6 +98,16 @@ class RoutineTimelineItem extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               RoutineBadge(text: badge, tone: badgeTone),
+              if (onDelete != null)
+                IconButton(
+                  onPressed: isActionLoading ? null : onDelete,
+                  tooltip: deleteTooltip,
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  color: colors.onSurfaceVariant,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 32, height: 28),
+                ),
             ],
           ),
           if (actionLabel != null) ...[

@@ -5,8 +5,12 @@ import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_reminders_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/remote/adherence_api.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/remote/reminder_api.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/repositories/adherence_repository_impl.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/infrastructure/repositories/reminder_repository_impl.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/application/get_alert_history_use_case.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/remote/alert_api.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/repositories/alert_repository_impl.dart';
@@ -30,6 +34,8 @@ class FakePlatform {
   // What Emergency Alerting and Care Routines answer for the weekly report; null fails that request
   int? alertsTriggered = 0;
   ({int due, int confirmed})? medicationDoses = (due: 0, confirmed: 0);
+  // Today's reminders of Care Routines, for "Lo próximo" of the home
+  final List<Map<String, dynamic>> reminders = [];
 
   /// Registers Health Monitoring in the app's service locator, talking to this platform, with the alert history
   /// and adherence use cases it borrows from the other contexts.
@@ -43,6 +49,15 @@ class FakePlatform {
       ..registerSingleton<GetAdherenceUseCase>(
         GetAdherenceUseCase(repository: AdherenceRepositoryImpl(api: AdherenceApi(client: client))),
       )
+      ..registerSingleton<GetRemindersUseCase>(
+        GetRemindersUseCase(repository: ReminderRepositoryImpl(api: ReminderApi(client: client))),
+      )
+      ..registerFactory<UpcomingRoutinesViewModel>(
+        () => UpcomingRoutinesViewModel(
+          getReminders: getIt<GetRemindersUseCase>(),
+          careContextStore: getIt<CareContextStore>(),
+        ),
+      )
       ..registerSingleton<CareContextStore>(
         CareContextStore()..save(const CareContext(
           userAccountId: 'maria',
@@ -52,6 +67,29 @@ class FakePlatform {
         )),
       );
     setupHealthMonitoring(getIt);
+  }
+
+  /// Adds a reminder of today at [hour]:[minute], as the platform's ReminderResource sends it.
+  void addReminder({
+    required String type,
+    required String title,
+    required int hour,
+    int minute = 0,
+    String status = 'SCHEDULED',
+    String? dosage,
+    String? instructions,
+  }) {
+    final now = DateTime.now();
+    reminders.add({
+      'id': 'rem${reminders.length}',
+      'personUnderCareId': careRecipientId,
+      'type': type,
+      'title': title,
+      'dosage': ?dosage,
+      'instructions': ?instructions,
+      'scheduledTime': DateTime(now.year, now.month, now.day, hour, minute).toUtc().toIso8601String(),
+      'status': status,
+    });
   }
 
   void addReading(String type, double value, DateTime at) {
@@ -77,6 +115,7 @@ class FakePlatform {
       ('POST', 'health-reports') => _compile(jsonDecode(request.body)),
       ('GET', 'health-reports/care-recipient/$careRecipientId') => _json(reports),
       ('GET', 'alerts') => _alerts(),
+      ('GET', 'reminders/citizen/$careRecipientId') => _json(reminders),
       ('GET', 'reminders/citizen/$careRecipientId/adherence') => _adherence(request.url.queryParameters),
       _ => _json({'message': 'Not found'}, 404),
     };

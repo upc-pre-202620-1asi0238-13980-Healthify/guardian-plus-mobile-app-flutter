@@ -15,6 +15,9 @@ enum RoutineNotice {
   activityAdded,
   activityCompleted,
   medicationRestocked,
+  stockRegistered,
+  reminderDeleted,
+  glassRegistered,
   // Failures
   loadRoutines,
   loadMedication,
@@ -32,7 +35,10 @@ enum RoutineNotice {
   loadInactivity,
   saveInactivity,
   loadStock,
-  restockMedication;
+  restockMedication,
+  registerStock,
+  deleteReminder,
+  registerGlass;
 
   /// [count] and [time] fill the notices that carry them, e.g. the units a new package added.
   String text(AppLocalizations l10n, {int count = 0, String time = ''}) => switch (this) {
@@ -44,6 +50,9 @@ enum RoutineNotice {
     RoutineNotice.activityAdded => l10n.routineNoticeActivityAdded,
     RoutineNotice.activityCompleted => l10n.routineNoticeActivityCompleted,
     RoutineNotice.medicationRestocked => l10n.routineNoticeMedicationRestocked(count),
+    RoutineNotice.stockRegistered => l10n.routineNoticeStockRegistered,
+    RoutineNotice.reminderDeleted => l10n.routineNoticeReminderDeleted,
+    RoutineNotice.glassRegistered => l10n.routineNoticeGlassRegistered,
     RoutineNotice.loadRoutines => l10n.routineErrorLoadRoutines,
     RoutineNotice.loadMedication => l10n.routineErrorLoadMedication,
     RoutineNotice.updateDose => l10n.routineErrorUpdateDose,
@@ -61,6 +70,9 @@ enum RoutineNotice {
     RoutineNotice.saveInactivity => l10n.routineErrorSaveInactivity,
     RoutineNotice.loadStock => l10n.routineErrorLoadStock,
     RoutineNotice.restockMedication => l10n.routineErrorRestockMedication,
+    RoutineNotice.registerStock => l10n.routineErrorRegisterStock,
+    RoutineNotice.deleteReminder => l10n.routineErrorDeleteReminder,
+    RoutineNotice.registerGlass => l10n.routineErrorRegisterGlass,
   };
 }
 

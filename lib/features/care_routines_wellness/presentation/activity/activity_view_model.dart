@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/cancel_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/confirm_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_reminders_use_case.dart';
@@ -22,6 +23,7 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
   final GetAdherenceUseCase getAdherence;
   final ConfirmReminderUseCase confirmReminder;
   final ScheduleReminderUseCase scheduleReminder;
+  final CancelReminderUseCase cancelReminder;
   final CareContextStore careContextStore;
 
   new({
@@ -29,6 +31,7 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
     required this.getAdherence,
     required this.confirmReminder,
     required this.scheduleReminder,
+    required this.cancelReminder,
     required this.careContextStore,
   }) {
     load();
@@ -102,6 +105,20 @@ class ActivityViewModel extends ChangeNotifier implements RoutineMessageSource {
       await _refresh();
     } catch (e) {
       _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.completeActivity)));
+    }
+    _emit(_state.copyWith(busyReminderId: () => null));
+  }
+
+  /// Takes a pending block out of the plan.
+  Future<void> deleteBlock(Reminder reminder) async {
+    if (_state.busyReminderId != null) return;
+    _emit(_state.copyWith(busyReminderId: () => reminder.id));
+    try {
+      await cancelReminder.execute(reminder.id);
+      _emit(_state.copyWith(message: () => const RoutineMessage(RoutineNotice.reminderDeleted)));
+      await _refresh();
+    } catch (e) {
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.deleteReminder)));
     }
     _emit(_state.copyWith(busyReminderId: () => null));
   }

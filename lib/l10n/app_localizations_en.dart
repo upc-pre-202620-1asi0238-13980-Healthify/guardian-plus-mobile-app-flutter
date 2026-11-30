@@ -373,9 +373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMyPlanSubtitle => 'Current subscription and benefits';
 
   @override
-  String get profileMyPlanSoon => 'My plan will be available soon.';
-
-  @override
   String get profilePersonalInfoSection => 'Personal information';
 
   @override
@@ -1596,6 +1593,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineErrorRestockMedication => 'Couldn\'t add the package';
 
   @override
+  String get routineNoticeReminderDeleted => 'Reminder deleted';
+
+  @override
+  String get routineErrorDeleteReminder => 'Couldn\'t delete the reminder';
+
+  @override
+  String get routineNoticeGlassRegistered => 'Glass logged';
+
+  @override
+  String get routineErrorRegisterGlass => 'Couldn\'t log the glass';
+
+  @override
+  String get hydrationRegisterGlass => 'Log glass taken';
+
+  @override
+  String hydrationGlassDue(String time) {
+    return 'The $time reminder is waiting for confirmation';
+  }
+
+  @override
+  String get routineDeleteReminder => 'Delete reminder';
+
+  @override
+  String routineDeleteDialogTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String get routineDeleteDialogMessage =>
+      'This reminder will be cancelled and, if it repeats, the following ones too.';
+
+  @override
+  String get routineDeleteConfirm => 'Delete';
+
+  @override
   String get routineMedicationTitle => 'Medication';
 
   @override
@@ -1756,6 +1788,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routinesTodayInProgress => 'Your day is underway';
+
+  @override
+  String get homeUpcomingTitle => 'Up next';
+
+  @override
+  String get homeSeeSchedule => 'See schedule';
+
+  @override
+  String get homeNoPendingRoutines => 'No pending routines left today';
 
   @override
   String routinesCompletedOfTotal(int completed, int total) {
@@ -2443,7 +2484,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockEmptyMessage =>
-      'Medications will show here once their stock is registered.';
+      'Add a medication with + to keep track of its doses.';
+
+  @override
+  String get routineNoticeStockRegistered => 'Medication added to the stock';
+
+  @override
+  String get routineErrorRegisterStock => 'Couldn\'t register the medication';
+
+  @override
+  String get stockNewMedication => 'New medication';
+
+  @override
+  String get stockFormSubtitle => 'Track the doses left';
+
+  @override
+  String get stockFormSave => 'Save medication';
+
+  @override
+  String get stockFormStockSection => 'Stock';
+
+  @override
+  String get stockFormDailyConsumption => 'Doses per day';
+
+  @override
+  String get stockFormDailyConsumptionHint => 'E.g. 2';
+
+  @override
+  String get stockFormDailyConsumptionError => 'Enter a number greater than 0';
+
+  @override
+  String get stockFormPackageSize => 'Doses per package';
+
+  @override
+  String get stockFormPackageSizeHint => 'E.g. 30';
+
+  @override
+  String get stockFormPackageSizeError => 'Enter a whole number greater than 0';
+
+  @override
+  String get stockFormInitialDoses => 'Doses at hand today';
+
+  @override
+  String get stockFormInitialDosesHint =>
+      'Leave it empty to count one full package';
+
+  @override
+  String get stockFormInitialDosesError => 'Enter a whole number, 0 or more';
+
+  @override
+  String medicationFormStockLinked(String name) {
+    return 'Confirmed doses are discounted from the stock of $name';
+  }
 
   @override
   String get stockRestockTitle => 'Restock recommended';

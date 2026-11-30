@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardian_plus_app/core/network/api_client.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/recurrence_frequency.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/domain/register_medication_stock_request.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_status.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/reminder_type.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/schedule_reminder_request.dart';
@@ -115,11 +116,29 @@ void main() {
       expect(requests.single.method, 'POST');
       expect(body['title'], 'Losartán');
       expect(body.containsKey('dosage'), isFalse);
+      expect(body.containsKey('medicationStockId'), isFalse);
       expect(body['scheduledTime'], '2026-11-29T13:00:00.000Z');
       expect(body['recurrence'], {
         'frequency': 'WEEKLY',
         'daysOfWeek': ['MONDAY', 'FRIDAY'],
       });
+    });
+
+    test('links a medication dose to its stock', () async {
+      final repository = ReminderRepositoryImpl(api: ReminderApi(client: answering(_reminderJson())));
+
+      await repository.scheduleReminder(
+        ScheduleReminderRequest(
+          personUnderCareId: 'elena',
+          type: ReminderType.medication,
+          scheduledTime: DateTime.utc(2026, 11, 29, 13),
+          title: 'Losartán',
+          medicationStockId: 'm1',
+        ),
+      );
+
+      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(body['medicationStockId'], 'm1');
     });
 
     test('confirms and marks as missed through their own endpoints', () async {
@@ -259,6 +278,78 @@ void main() {
 
       expect(stock.wholeDaysOfSupply, 1);
       expect(stock.packagePercentage, 3);
+    });
+
+    test('registers a stock without the blank dosage nor the doses at hand left empty', () async {
+      final repository = MedicationStockRepositoryImpl(
+        api: MedicationStockApi(
+          client: answering({
+            'id': 'm2',
+            'personUnderCareId': 'elena',
+            'medicationName': 'Metformina',
+            'dosage': null,
+            'remainingDoses': 30,
+            'dailyConsumption': 0.5,
+            'packageSize': 30,
+            'lastAcquisitionDate': null,
+            'remainingDaysOfSupply': 60,
+            'estimatedDepletionDate': '2027-01-28',
+            'restockRecommended': false,
+          }),
+        ),
+      );
+
+      final stock = await repository.registerMedicationStock(
+        const RegisterMedicationStockRequest(
+          personUnderCareId: 'elena',
+          medicationName: ' Metformina ',
+          dosage: '  ',
+          dailyConsumption: 0.5,
+          packageSize: 30,
+        ),
+      );
+
+      expect(requests.single.method, 'POST');
+      expect(requests.single.url.path, '/medication-stocks');
+      expect(jsonDecode(requests.single.body), {
+        'personUnderCareId': 'elena',
+        'medicationName': 'Metformina',
+        'dailyConsumption': 0.5,
+        'packageSize': 30,
+      });
+      expect(stock.id, 'm2');
+      expect(stock.remainingDoses, 30);
+    });
+
+    test('registers the doses at hand when the family enters them', () async {
+      final repository = MedicationStockRepositoryImpl(api: MedicationStockApi(client: answering({
+              'id': 'm1',
+              'personUnderCareId': 'elena',
+              'medicationName': 'Losartán',
+              'dosage': '50 mg',
+              'remainingDoses': 1,
+              'dailyConsumption': 2,
+              'packageSize': 30,
+              'lastAcquisitionDate': null,
+              'remainingDaysOfSupply': 0.5,
+              'estimatedDepletionDate': '2026-11-28',
+              'restockRecommended': true,
+            })));
+
+      await repository.registerMedicationStock(
+        const RegisterMedicationStockRequest(
+          personUnderCareId: 'elena',
+          medicationName: 'Losartán',
+          dosage: '50 mg',
+          dailyConsumption: 2,
+          packageSize: 30,
+          initialDoses: 0,
+        ),
+      );
+
+      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      expect(body['dosage'], '50 mg');
+      expect(body['initialDoses'], 0);
     });
   });
 }

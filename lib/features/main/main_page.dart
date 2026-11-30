@@ -5,6 +5,7 @@ import 'package:guardian_plus_app/features/auth/presentation/login_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/routines/routines_view_model.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/presentation/upcoming/upcoming_routines_view_model.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/active_alerts/active_alerts_view_model.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/alert_history/alert_history_view_model.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/alerts/alerts_page.dart';
@@ -48,7 +49,9 @@ class _MainPageState extends State<MainPage> {
   late final List<Widget> _pages = [
     HomePage(
       viewModel: getIt<LiveVitalsViewModel>(),
+      upcomingViewModel: getIt<UpcomingRoutinesViewModel>(),
       onSeeVitalsTap: () => _open(TopLevelDestination.health),
+      onSeeScheduleTap: () => _open(TopLevelDestination.routines),
       onAlertsTap: () => _open(TopLevelDestination.alerts),
       onLogout: _logout,
       onProfileTap: () => openProfile(context, onLogout: _logout),

@@ -794,12 +794,6 @@ abstract class AppLocalizations {
   /// **'Current subscription and benefits'**
   String get profileMyPlanSubtitle;
 
-  /// No description provided for @profileMyPlanSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'My plan will be available soon.'**
-  String get profileMyPlanSoon;
-
   /// No description provided for @profilePersonalInfoSection.
   ///
   /// In en, this message translates to:
@@ -2858,6 +2852,66 @@ abstract class AppLocalizations {
   /// **'Couldn\'t add the package'**
   String get routineErrorRestockMedication;
 
+  /// No description provided for @routineNoticeReminderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder deleted'**
+  String get routineNoticeReminderDeleted;
+
+  /// No description provided for @routineErrorDeleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the reminder'**
+  String get routineErrorDeleteReminder;
+
+  /// No description provided for @routineNoticeGlassRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass logged'**
+  String get routineNoticeGlassRegistered;
+
+  /// No description provided for @routineErrorRegisterGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t log the glass'**
+  String get routineErrorRegisterGlass;
+
+  /// No description provided for @hydrationRegisterGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Log glass taken'**
+  String get hydrationRegisterGlass;
+
+  /// No description provided for @hydrationGlassDue.
+  ///
+  /// In en, this message translates to:
+  /// **'The {time} reminder is waiting for confirmation'**
+  String hydrationGlassDue(String time);
+
+  /// No description provided for @routineDeleteReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder'**
+  String get routineDeleteReminder;
+
+  /// No description provided for @routineDeleteDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String routineDeleteDialogTitle(String title);
+
+  /// No description provided for @routineDeleteDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder will be cancelled and, if it repeats, the following ones too.'**
+  String get routineDeleteDialogMessage;
+
+  /// No description provided for @routineDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get routineDeleteConfirm;
+
   /// No description provided for @routineMedicationTitle.
   ///
   /// In en, this message translates to:
@@ -3073,6 +3127,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your day is underway'**
   String get routinesTodayInProgress;
+
+  /// No description provided for @homeUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get homeUpcomingTitle;
+
+  /// No description provided for @homeSeeSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'See schedule'**
+  String get homeSeeSchedule;
+
+  /// No description provided for @homeNoPendingRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending routines left today'**
+  String get homeNoPendingRoutines;
 
   /// No description provided for @routinesCompletedOfTotal.
   ///
@@ -4157,8 +4229,104 @@ abstract class AppLocalizations {
   /// No description provided for @stockEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Medications will show here once their stock is registered.'**
+  /// **'Add a medication with + to keep track of its doses.'**
   String get stockEmptyMessage;
+
+  /// No description provided for @routineNoticeStockRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication added to the stock'**
+  String get routineNoticeStockRegistered;
+
+  /// No description provided for @routineErrorRegisterStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t register the medication'**
+  String get routineErrorRegisterStock;
+
+  /// No description provided for @stockNewMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'New medication'**
+  String get stockNewMedication;
+
+  /// No description provided for @stockFormSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the doses left'**
+  String get stockFormSubtitle;
+
+  /// No description provided for @stockFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save medication'**
+  String get stockFormSave;
+
+  /// No description provided for @stockFormStockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stockFormStockSection;
+
+  /// No description provided for @stockFormDailyConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses per day'**
+  String get stockFormDailyConsumption;
+
+  /// No description provided for @stockFormDailyConsumptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 2'**
+  String get stockFormDailyConsumptionHint;
+
+  /// No description provided for @stockFormDailyConsumptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get stockFormDailyConsumptionError;
+
+  /// No description provided for @stockFormPackageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses per package'**
+  String get stockFormPackageSize;
+
+  /// No description provided for @stockFormPackageSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 30'**
+  String get stockFormPackageSizeHint;
+
+  /// No description provided for @stockFormPackageSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number greater than 0'**
+  String get stockFormPackageSizeError;
+
+  /// No description provided for @stockFormInitialDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses at hand today'**
+  String get stockFormInitialDoses;
+
+  /// No description provided for @stockFormInitialDosesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty to count one full package'**
+  String get stockFormInitialDosesHint;
+
+  /// No description provided for @stockFormInitialDosesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 0 or more'**
+  String get stockFormInitialDosesError;
+
+  /// No description provided for @medicationFormStockLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed doses are discounted from the stock of {name}'**
+  String medicationFormStockLinked(String name);
 
   /// No description provided for @stockRestockTitle.
   ///

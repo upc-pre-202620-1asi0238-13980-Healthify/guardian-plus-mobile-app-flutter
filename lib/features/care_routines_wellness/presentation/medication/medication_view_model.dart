@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/cancel_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/confirm_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_adherence_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/get_reminders_use_case.dart';
@@ -20,6 +21,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
   final GetAdherenceUseCase getAdherence;
   final ConfirmReminderUseCase confirmReminder;
   final MarkReminderAsMissedUseCase markReminderAsMissed;
+  final CancelReminderUseCase cancelReminder;
   final CareContextStore careContextStore;
 
   new({
@@ -27,6 +29,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
     required this.getAdherence,
     required this.confirmReminder,
     required this.markReminderAsMissed,
+    required this.cancelReminder,
     required this.careContextStore,
   }) {
     load();
@@ -73,6 +76,14 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
     });
   }
 
+  /// Deletes a pending dose; for a recurring one, the rest of its series too.
+  Future<void> deleteDose(Reminder reminder) {
+    return _runOnDose(reminder, failure: RoutineNotice.deleteReminder, () async {
+      await cancelReminder.execute(reminder.id);
+      return const RoutineMessage(RoutineNotice.reminderDeleted);
+    });
+  }
+
   /// A dose scheduled on the form comes back as a message to confirm it, and changes the day.
   Future<void> onFormResult(RoutineMessage message) async {
     _emit(_state.copyWith(message: () => message));
@@ -84,7 +95,11 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
     _emit(_state.copyWith(message: () => null));
   }
 
-  Future<void> _runOnDose(Reminder reminder, Future<RoutineMessage> Function() action) async {
+  Future<void> _runOnDose(
+    Reminder reminder,
+    Future<RoutineMessage> Function() action, {
+    RoutineNotice failure = RoutineNotice.updateDose,
+  }) async {
     if (_state.busyReminderId != null) return;
     _emit(_state.copyWith(busyReminderId: () => reminder.id));
     try {
@@ -92,7 +107,7 @@ class MedicationViewModel extends ChangeNotifier implements RoutineMessageSource
       _emit(_state.copyWith(message: () => message));
       await _refresh();
     } catch (e) {
-      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, RoutineNotice.updateDose)));
+      _emit(_state.copyWith(message: () => RoutineMessage.failure(e, failure)));
     }
     _emit(_state.copyWith(busyReminderId: () => null));
   }

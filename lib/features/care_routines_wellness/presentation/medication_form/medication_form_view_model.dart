@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/care_routines_wellness/application/get_medication_stocks_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/application/schedule_reminder_use_case.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/local_time.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/domain/recurrence_frequency.dart';
@@ -13,9 +14,12 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/m
 /// "Nueva toma": schedules a medication reminder on the platform.
 class MedicationFormViewModel extends ChangeNotifier implements RoutineMessageSource {
   final ScheduleReminderUseCase scheduleReminder;
+  final GetMedicationStocksUseCase getMedicationStocks;
   final CareContextStore careContextStore;
 
-  new({required this.scheduleReminder, required this.careContextStore});
+  new({required this.scheduleReminder, required this.getMedicationStocks, required this.careContextStore}) {
+    _loadStocks();
+  }
 
   // Whose data this screen shows: the signed-in account and the person under its care
   late final CareContext _careContext = careContextStore.require();
@@ -28,8 +32,16 @@ class MedicationFormViewModel extends ChangeNotifier implements RoutineMessageSo
   @override
   RoutineMessage? get message => _state.errorMessage;
 
-  /// Schedules the dose; a confirmed one is discounted from the stock of the medication with the same name,
-  /// which the platform finds by itself.
+  // Without the stocks the dose is still scheduled, just not linked to one
+  Future<void> _loadStocks() async {
+    try {
+      final stocks = await getMedicationStocks.execute(_careContext.careRecipientProfileId);
+      _emit(_state.copyWith(stocks: stocks));
+    } catch (_) {}
+  }
+
+  /// Schedules the dose, linked to the stock of the medication with the same name so a confirmed dose is
+  /// discounted from it.
   Future<void> save({
     required String name,
     required String dosage,
@@ -49,6 +61,7 @@ class MedicationFormViewModel extends ChangeNotifier implements RoutineMessageSo
       instructions: instructions,
       frequency: frequency,
       daysOfWeek: frequency == RecurrenceFrequency.weekly ? days : const {},
+      medicationStockId: _state.stockFor(name)?.id,
     );
     try {
       await scheduleReminder.execute(request);
