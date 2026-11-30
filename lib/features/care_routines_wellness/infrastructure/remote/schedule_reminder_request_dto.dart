@@ -11,6 +11,7 @@ class ScheduleReminderRequestDto {
   final String? location;
   final int? durationMinutes;
   final int leadTimeMinutes;
+  final String? medicationStockId;
   final RecurrenceDto recurrence;
 
   const new({
@@ -23,6 +24,7 @@ class ScheduleReminderRequestDto {
     required this.location,
     required this.durationMinutes,
     required this.leadTimeMinutes,
+    required this.medicationStockId,
     required this.recurrence,
   });
 
@@ -37,6 +39,7 @@ class ScheduleReminderRequestDto {
       'location': ?location,
       'durationMinutes': ?durationMinutes,
       'leadTimeMinutes': leadTimeMinutes,
+      'medicationStockId': ?medicationStockId,
       'recurrence': recurrence.toJson(),
     };
   }
