@@ -1763,6 +1763,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routinesTodayInProgress => 'Tu día está en marcha';
 
   @override
+  String get homeUpcomingTitle => 'Lo próximo';
+
+  @override
+  String get homeSeeSchedule => 'Ver agenda';
+
+  @override
+  String get homeNoPendingRoutines => 'No quedan rutinas pendientes hoy';
+
+  @override
   String routinesCompletedOfTotal(int completed, int total) {
     return '$completed de $total rutinas completadas';
   }

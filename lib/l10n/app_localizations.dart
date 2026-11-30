@@ -3074,6 +3074,24 @@ abstract class AppLocalizations {
   /// **'Your day is underway'**
   String get routinesTodayInProgress;
 
+  /// No description provided for @homeUpcomingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get homeUpcomingTitle;
+
+  /// No description provided for @homeSeeSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'See schedule'**
+  String get homeSeeSchedule;
+
+  /// No description provided for @homeNoPendingRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending routines left today'**
+  String get homeNoPendingRoutines;
+
   /// No description provided for @routinesCompletedOfTotal.
   ///
   /// In en, this message translates to:
