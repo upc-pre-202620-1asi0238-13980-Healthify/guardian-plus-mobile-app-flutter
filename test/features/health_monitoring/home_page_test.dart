@@ -110,7 +110,7 @@ void main() {
     },
   );
 
-  testWidgets('the linked wristband opens its details', (tester) async {
+  testWidgets('the linked wristband opens its details and can be unlinked', (tester) async {
     platform.wearables.add({
       'id': 'w1',
       'careRecipientProfileId': careRecipientId,
@@ -131,15 +131,53 @@ void main() {
 
     expect(find.text('Vinculada a Elena Rojas'), findsOneWidget);
 
-    // Unlinking is only announced for now: the device stays linked.
+    // Cancelling the confirmation keeps the device linked
     await tester.ensureVisible(find.text('Desvincular pulsera'));
+    await tester.tap(find.text('Desvincular pulsera'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Desvincular la pulsera?'), findsOneWidget);
+    expect(find.textContaining('desde GP-ESP32-S3-0100'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(platform.requests.where((request) => request.method == 'DELETE'), isEmpty);
+    expect(platform.wearables, hasLength(1));
 
     await tester.tap(find.text('Desvincular pulsera'));
-
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desvincular'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Próximamente'), findsOneWidget);
+    expect(
+      platform.requests.where((request) => request.method == 'DELETE').single.url.path,
+      '/api/v1/wearable-devices/w1',
+    );
+    expect(platform.wearables, isEmpty);
+    expect(find.text('Pulsera desvinculada'), findsOneWidget);
+    expect(find.text('Sin dispositivo vinculado'), findsOneWidget);
+  });
 
+  testWidgets('a failed unlink keeps the wristband and says why', (tester) async {
+    platform.wearables.add({
+      'id': 'w1',
+      'careRecipientProfileId': careRecipientId,
+      'serialNumber': 'GP-ESP32-S3-0100',
+      'deviceType': 'WRISTBAND',
+      'linkedAt': '2026-10-06T07:00:36Z',
+    });
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pulsera conectada'));
+    await tester.pumpAndSettle();
+
+    platform.platformDown = true;
+    await tester.ensureVisible(find.text('Desvincular pulsera'));
+    await tester.tap(find.text('Desvincular pulsera'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Desvincular'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Servicio no disponible'), findsOneWidget);
+    expect(find.text('GP-ESP32-S3-0100'), findsOneWidget);
     expect(platform.wearables, hasLength(1));
   });
 

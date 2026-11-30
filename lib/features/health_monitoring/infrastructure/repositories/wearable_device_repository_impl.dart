@@ -32,4 +32,9 @@ class WearableDeviceRepositoryImpl implements WearableDeviceRepository {
     );
     return dto.toDomain();
   }
+
+  @override
+  Future<void> unlinkWearableDevice(String wearableDeviceId) {
+    return api.unlinkWearableDevice(wearableDeviceId);
+  }
 }

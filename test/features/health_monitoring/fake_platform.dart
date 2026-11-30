@@ -72,6 +72,8 @@ class FakePlatform {
       ('GET', 'vital-signs/history/$careRecipientId') => _json(history),
       ('GET', 'wearable-devices/care-recipient/$careRecipientId') => _json(wearables),
       ('POST', 'wearable-devices') => _link(jsonDecode(request.body)),
+      ('DELETE', final devicePath) when devicePath.startsWith('wearable-devices/') =>
+        _unlink(devicePath.substring('wearable-devices/'.length)),
       ('POST', 'health-reports') => _compile(jsonDecode(request.body)),
       ('GET', 'health-reports/care-recipient/$careRecipientId') => _json(reports),
       ('GET', 'alerts') => _alerts(),
@@ -87,6 +89,12 @@ class FakePlatform {
     final device = {...body, 'id': 'w${wearables.length}', 'linkedAt': DateTime.now().toUtc().toIso8601String()};
     wearables.add(device);
     return _json(device, 201);
+  }
+
+  http.Response _unlink(String id) {
+    final index = wearables.indexWhere((device) => device['id'] == id);
+    if (index < 0) return _json({'message': 'Dispositivo no encontrado'}, 404);
+    return _json(wearables.removeAt(index));
   }
 
   /// Adds a report as the platform would send it; [signs] maps a type to (average, outOfRange, stability).

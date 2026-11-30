@@ -16,4 +16,8 @@ class WearableDeviceApi {
     final json = await client.post('wearable-devices', body: request.toJson());
     return WearableDeviceDto.fromJson(json);
   }
+
+  Future<void> unlinkWearableDevice(String wearableDeviceId) async {
+    await client.delete('wearable-devices/$wearableDeviceId');
+  }
 }
