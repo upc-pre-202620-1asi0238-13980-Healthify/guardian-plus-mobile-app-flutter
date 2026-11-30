@@ -5,6 +5,7 @@ import 'package:guardian_plus_app/core/theme.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/health/health_page.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/live_vitals_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
+import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 import 'package:guardian_plus_app/l10n/app_localizations.dart';
 
 import 'fake_platform.dart';
@@ -95,5 +96,21 @@ void main() {
 
     expect(find.text('PROMEDIO MENSUAL'), findsOneWidget);
     expect(platform.requests.where((request) => request.url.path.contains('history')).length, historyRequests + 1);
+  });
+
+  testWidgets('the Esencial plan locks "Ahora" and "Historial" but keeps the tab', (tester) async {
+    // No subscription: the free plan
+    getIt<EntitlementStore>().update(null);
+    await openHealth(tester);
+
+    expect(find.text('FRECUENCIA CARDÍACA'), findsNothing);
+    expect(find.text('Función no incluida en tu plan'), findsOneWidget);
+    expect(find.text('Disponible desde Guardian+'), findsOneWidget);
+
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PROMEDIO SEMANAL'), findsNothing);
+    expect(find.text('Disponible en Cuidado Pro'), findsOneWidget);
   });
 }
