@@ -55,7 +55,8 @@ class _PlanGateState extends State<PlanGate> {
       builder: (context, _) {
         if (_store.isLoading) {
           _built = null;
-          return const Center(child: CircularProgressIndicator());
+          // A Scaffold, so a pushed route is not left without a background
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         if (!_store.allows(widget.entitlement)) {
           _built = null;
