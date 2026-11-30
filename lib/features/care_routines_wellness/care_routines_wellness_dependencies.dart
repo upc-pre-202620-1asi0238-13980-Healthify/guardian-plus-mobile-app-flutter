@@ -197,6 +197,8 @@ void setupCareRoutinesWellness(GetIt getIt) {
     () => HydrationViewModel(
       getHydrationPlan: getIt<GetHydrationPlanUseCase>(),
       configureHydrationPlan: getIt<ConfigureHydrationPlanUseCase>(),
+      getReminders: getIt<GetRemindersUseCase>(),
+      confirmReminder: getIt<ConfirmReminderUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );
