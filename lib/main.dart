@@ -7,6 +7,7 @@ import 'package:guardian_plus_app/features/auth/presentation/login_page.dart';
 import 'package:guardian_plus_app/features/auth/presentation/login_viewmodel.dart';
 import 'package:guardian_plus_app/features/profile/application/profile_preferences_controller.dart';
 import 'package:guardian_plus_app/features/profile/presentation/start/session_start_page.dart';
+import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:guardian_plus_app/l10n/app_localizations.dart';
 
@@ -22,6 +23,7 @@ void _handleInvalidToken() {
   _redirectingAfterInvalidToken = true;
 
   getIt<LogoutUseCase>().execute();
+  getIt<EntitlementStore>().clear();
 
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final navigator = rootNavigatorKey.currentState;
