@@ -78,6 +78,7 @@ void setupHealthMonitoring(GetIt getIt) {
     () => VitalHistoryViewModel(
       getVitalSignHistory: getIt<GetVitalSignHistoryUseCase>(),
       getLiveVitalSigns: getIt<GetLiveVitalSignsUseCase>(),
+      generateHealthReport: getIt<GenerateHealthReportUseCase>(),
       careContextStore: getIt<CareContextStore>(),
     ),
   );

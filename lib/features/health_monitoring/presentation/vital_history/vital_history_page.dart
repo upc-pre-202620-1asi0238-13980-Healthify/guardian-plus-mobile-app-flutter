@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/error_state.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/health_report/pdf/health_report_pdf.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/export_record_sheet.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/period_average_card.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/reading_item.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/components/vital_type_filter_row.dart';
@@ -9,13 +11,31 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_
 /// page owns the view model and hands it the filter.
 class VitalHistoryPage extends StatelessWidget {
   final VitalHistoryViewModel viewModel;
+  // Builds the PDF and hands it to the share sheet; replaceable so the page can be tested without one
+  final ShareHealthReport shareReport;
 
-  const new({super.key, required this.viewModel});
+  const new({super.key, required this.viewModel, this.shareReport = shareHealthReportPdf});
 
   void _showComingSoon(BuildContext context) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('Próximamente')));
+  }
+
+  Future<void> _exportPdf(BuildContext context) async {
+    final request = await showExportRecordSheet(context, viewModel: viewModel);
+    if (request == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Preparando el PDF…')));
+    try {
+      await shareReport(report: request.report, careRecipientName: viewModel.careRecipientName, metrics: request.metrics);
+      messenger.hideCurrentSnackBar();
+    } catch (_) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('No se pudo crear el PDF')));
+    }
   }
 
   @override
@@ -55,12 +75,12 @@ class VitalHistoryPage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            // The PDF record and the weekly report are not built in this app yet
+            // The weekly report is not built in this app yet
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => _showComingSoon(context),
+                    onPressed: state.busyAction == null ? () => _exportPdf(context) : null,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                       side: BorderSide(color: Theme.of(context).colorScheme.primary),

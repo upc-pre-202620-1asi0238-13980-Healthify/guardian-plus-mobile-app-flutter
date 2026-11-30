@@ -3,19 +3,28 @@ import 'package:flutter/material.dart' show DateUtils;
 import 'package:guardian_plus_app/core/network/api_exception.dart';
 import 'package:guardian_plus_app/core/session/care_context.dart';
 import 'package:guardian_plus_app/core/session/care_context_store.dart';
+import 'package:guardian_plus_app/features/health_monitoring/application/generate_health_report_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_live_vital_signs_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/application/get_vital_sign_history_use_case.dart';
+import 'package:guardian_plus_app/features/health_monitoring/domain/no_readings_in_period_exception.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_type.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/vital_filter.dart';
+import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/export_request.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_state.dart';
 
 /// "Salud › Historial": the readings of the chosen period and the normal ranges to judge them.
 class VitalHistoryViewModel extends ChangeNotifier {
   final GetVitalSignHistoryUseCase getVitalSignHistory;
   final GetLiveVitalSignsUseCase getLiveVitalSigns;
+  final GenerateHealthReportUseCase generateHealthReport;
   final CareContextStore careContextStore;
 
-  new({required this.getVitalSignHistory, required this.getLiveVitalSigns, required this.careContextStore}) {
+  new({
+    required this.getVitalSignHistory,
+    required this.getLiveVitalSigns,
+    required this.generateHealthReport,
+    required this.careContextStore,
+  }) {
     load();
   }
 
@@ -68,6 +77,37 @@ class VitalHistoryViewModel extends ChangeNotifier {
   void selectType(VitalSignType type) {
     _emit(_state.copyWith(selectedType: type));
   }
+
+  String get careRecipientName => _careContext.careRecipientName;
+
+  /// "Generar y exportar PDF": the platform compiles the range, then the page draws the chosen signs. Null when
+  /// it could not be compiled; an empty range is remembered so the sheet marks it "sin datos".
+  Future<ExportRequest?> exportRecord(ExportRange range, Set<VitalSignType> metrics) async {
+    if (_state.busyAction != null || metrics.isEmpty) return null;
+    _emit(_state.copyWith(busyAction: () => ReportAction.exportPdf, actionMessage: () => null));
+    try {
+      final report = await generateHealthReport.execute(
+        careRecipientProfileId: _careContext.careRecipientProfileId,
+        generatedByUserId: _careContext.userAccountId,
+        periodStart: range.start,
+        periodEnd: range.end,
+      );
+      _emit(_state.copyWith(busyAction: () => null));
+      return ExportRequest(report: report, metrics: metrics);
+    } catch (e) {
+      _emit(_state.copyWith(
+        busyAction: () => null,
+        emptyRanges: e is NoReadingsInPeriodException ? {..._state.emptyRanges, range} : null,
+        actionMessage: () => _messageOf(e),
+      ));
+      return null;
+    }
+  }
+
+  static String _messageOf(Object error) => switch (error) {
+    NoReadingsInPeriodException(:final message) || ApiException(:final message) => message,
+    _ => 'No se pudo generar el reporte',
+  };
 
   // Every type of the period is already loaded, so only a new period goes back to the platform
   void applyFilter(VitalFilter filter) {
