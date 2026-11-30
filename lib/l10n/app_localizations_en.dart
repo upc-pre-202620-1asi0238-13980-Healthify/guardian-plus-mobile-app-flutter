@@ -2452,7 +2452,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockEmptyMessage =>
-      'Medications will show here once their stock is registered.';
+      'Add a medication with + to keep track of its doses.';
+
+  @override
+  String get routineNoticeStockRegistered => 'Medication added to the stock';
+
+  @override
+  String get routineErrorRegisterStock => 'Couldn\'t register the medication';
+
+  @override
+  String get stockNewMedication => 'New medication';
+
+  @override
+  String get stockFormSubtitle => 'Track the doses left';
+
+  @override
+  String get stockFormSave => 'Save medication';
+
+  @override
+  String get stockFormStockSection => 'Stock';
+
+  @override
+  String get stockFormDailyConsumption => 'Doses per day';
+
+  @override
+  String get stockFormDailyConsumptionHint => 'E.g. 2';
+
+  @override
+  String get stockFormDailyConsumptionError => 'Enter a number greater than 0';
+
+  @override
+  String get stockFormPackageSize => 'Doses per package';
+
+  @override
+  String get stockFormPackageSizeHint => 'E.g. 30';
+
+  @override
+  String get stockFormPackageSizeError => 'Enter a whole number greater than 0';
+
+  @override
+  String get stockFormInitialDoses => 'Doses at hand today';
+
+  @override
+  String get stockFormInitialDosesHint =>
+      'Leave it empty to count one full package';
+
+  @override
+  String get stockFormInitialDosesError => 'Enter a whole number, 0 or more';
+
+  @override
+  String medicationFormStockLinked(String name) {
+    return 'Confirmed doses are discounted from the stock of $name';
+  }
 
   @override
   String get stockRestockTitle => 'Restock recommended';

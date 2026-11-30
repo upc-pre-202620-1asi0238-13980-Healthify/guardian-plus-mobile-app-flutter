@@ -4175,8 +4175,104 @@ abstract class AppLocalizations {
   /// No description provided for @stockEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Medications will show here once their stock is registered.'**
+  /// **'Add a medication with + to keep track of its doses.'**
   String get stockEmptyMessage;
+
+  /// No description provided for @routineNoticeStockRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Medication added to the stock'**
+  String get routineNoticeStockRegistered;
+
+  /// No description provided for @routineErrorRegisterStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t register the medication'**
+  String get routineErrorRegisterStock;
+
+  /// No description provided for @stockNewMedication.
+  ///
+  /// In en, this message translates to:
+  /// **'New medication'**
+  String get stockNewMedication;
+
+  /// No description provided for @stockFormSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track the doses left'**
+  String get stockFormSubtitle;
+
+  /// No description provided for @stockFormSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save medication'**
+  String get stockFormSave;
+
+  /// No description provided for @stockFormStockSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stockFormStockSection;
+
+  /// No description provided for @stockFormDailyConsumption.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses per day'**
+  String get stockFormDailyConsumption;
+
+  /// No description provided for @stockFormDailyConsumptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 2'**
+  String get stockFormDailyConsumptionHint;
+
+  /// No description provided for @stockFormDailyConsumptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number greater than 0'**
+  String get stockFormDailyConsumptionError;
+
+  /// No description provided for @stockFormPackageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses per package'**
+  String get stockFormPackageSize;
+
+  /// No description provided for @stockFormPackageSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 30'**
+  String get stockFormPackageSizeHint;
+
+  /// No description provided for @stockFormPackageSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number greater than 0'**
+  String get stockFormPackageSizeError;
+
+  /// No description provided for @stockFormInitialDoses.
+  ///
+  /// In en, this message translates to:
+  /// **'Doses at hand today'**
+  String get stockFormInitialDoses;
+
+  /// No description provided for @stockFormInitialDosesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it empty to count one full package'**
+  String get stockFormInitialDosesHint;
+
+  /// No description provided for @stockFormInitialDosesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 0 or more'**
+  String get stockFormInitialDosesError;
+
+  /// No description provided for @medicationFormStockLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed doses are discounted from the stock of {name}'**
+  String medicationFormStockLinked(String name);
 
   /// No description provided for @stockRestockTitle.
   ///

@@ -2479,7 +2479,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stockEmptyMessage =>
-      'Los medicamentos aparecerán aquí cuando se registre su stock.';
+      'Agrega un medicamento con + para llevar la cuenta de sus dosis.';
+
+  @override
+  String get routineNoticeStockRegistered => 'Medicamento añadido al stock';
+
+  @override
+  String get routineErrorRegisterStock => 'No se pudo registrar el medicamento';
+
+  @override
+  String get stockNewMedication => 'Nuevo medicamento';
+
+  @override
+  String get stockFormSubtitle => 'Lleva la cuenta de las dosis disponibles';
+
+  @override
+  String get stockFormSave => 'Guardar medicamento';
+
+  @override
+  String get stockFormStockSection => 'Stock';
+
+  @override
+  String get stockFormDailyConsumption => 'Dosis por día';
+
+  @override
+  String get stockFormDailyConsumptionHint => 'Ej. 2';
+
+  @override
+  String get stockFormDailyConsumptionError => 'Ingresa un número mayor que 0';
+
+  @override
+  String get stockFormPackageSize => 'Dosis por envase';
+
+  @override
+  String get stockFormPackageSizeHint => 'Ej. 30';
+
+  @override
+  String get stockFormPackageSizeError =>
+      'Ingresa un número entero mayor que 0';
+
+  @override
+  String get stockFormInitialDoses => 'Dosis disponibles hoy';
+
+  @override
+  String get stockFormInitialDosesHint =>
+      'Déjalo vacío para contar un envase completo';
+
+  @override
+  String get stockFormInitialDosesError => 'Ingresa un número entero, 0 o más';
+
+  @override
+  String medicationFormStockLinked(String name) {
+    return 'Las tomas confirmadas se descuentan del stock de $name';
+  }
 
   @override
   String get stockRestockTitle => 'Reposición recomendada';
