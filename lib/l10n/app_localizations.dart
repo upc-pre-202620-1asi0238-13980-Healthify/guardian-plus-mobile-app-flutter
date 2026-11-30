@@ -2870,6 +2870,30 @@ abstract class AppLocalizations {
   /// **'Couldn\'t delete the reminder'**
   String get routineErrorDeleteReminder;
 
+  /// No description provided for @routineNoticeGlassRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass logged'**
+  String get routineNoticeGlassRegistered;
+
+  /// No description provided for @routineErrorRegisterGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t log the glass'**
+  String get routineErrorRegisterGlass;
+
+  /// No description provided for @hydrationRegisterGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Log glass taken'**
+  String get hydrationRegisterGlass;
+
+  /// No description provided for @hydrationGlassDue.
+  ///
+  /// In en, this message translates to:
+  /// **'The {time} reminder is waiting for confirmation'**
+  String hydrationGlassDue(String time);
+
   /// No description provided for @routineDeleteReminder.
   ///
   /// In en, this message translates to:

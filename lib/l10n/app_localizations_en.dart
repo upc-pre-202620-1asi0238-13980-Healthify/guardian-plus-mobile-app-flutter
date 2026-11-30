@@ -1602,6 +1602,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routineErrorDeleteReminder => 'Couldn\'t delete the reminder';
 
   @override
+  String get routineNoticeGlassRegistered => 'Glass logged';
+
+  @override
+  String get routineErrorRegisterGlass => 'Couldn\'t log the glass';
+
+  @override
+  String get hydrationRegisterGlass => 'Log glass taken';
+
+  @override
+  String hydrationGlassDue(String time) {
+    return 'The $time reminder is waiting for confirmation';
+  }
+
+  @override
   String get routineDeleteReminder => 'Delete reminder';
 
   @override

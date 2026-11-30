@@ -1608,6 +1608,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo eliminar el recordatorio';
 
   @override
+  String get routineNoticeGlassRegistered => 'Vaso registrado';
+
+  @override
+  String get routineErrorRegisterGlass => 'No se pudo registrar el vaso';
+
+  @override
+  String get hydrationRegisterGlass => 'Registrar vaso tomado';
+
+  @override
+  String hydrationGlassDue(String time) {
+    return 'El recordatorio de las $time espera confirmación';
+  }
+
+  @override
   String get routineDeleteReminder => 'Eliminar recordatorio';
 
   @override
