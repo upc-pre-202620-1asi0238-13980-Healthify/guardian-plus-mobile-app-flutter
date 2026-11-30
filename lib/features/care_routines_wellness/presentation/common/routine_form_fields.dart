@@ -27,6 +27,9 @@ class RoutineTextField extends StatelessWidget {
   final String? errorMessage;
   final int maxLength;
   final TextCapitalization capitalization;
+  // Numeric fields pass a number keyboard and the formatter that keeps only what the number allows
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter> inputFormatters;
 
   const new({
     super.key,
@@ -37,6 +40,8 @@ class RoutineTextField extends StatelessWidget {
     this.errorMessage,
     this.maxLength = 255,
     this.capitalization = TextCapitalization.sentences,
+    this.keyboardType,
+    this.inputFormatters = const [],
   });
 
   @override
@@ -51,8 +56,9 @@ class RoutineTextField extends StatelessWidget {
           initialValue: value,
           onChanged: onChanged,
           textCapitalization: capitalization,
+          keyboardType: keyboardType,
           textInputAction: TextInputAction.next,
-          inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
+          inputFormatters: [LengthLimitingTextInputFormatter(maxLength), ...inputFormatters],
           decoration: InputDecoration(
             hintText: placeholder,
             errorText: errorMessage,
