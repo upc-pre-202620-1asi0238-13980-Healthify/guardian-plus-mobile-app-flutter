@@ -39,6 +39,13 @@ class _HealthPageState extends State<HealthPage> {
     super.dispose();
   }
 
+  void _selectTab(HealthTab tab) {
+    // The main page keeps this one alive, so the history loaded when the app opened would never show a wristband
+    // linked, or readings sent, since then: opening the tab brings it up to date
+    if (tab == HealthTab.history && _selectedTab != HealthTab.history) _history.load();
+    setState(() => _selectedTab = tab);
+  }
+
   Future<void> _openFilters() async {
     final applied = await showVitalFilterSheet(context, applied: _filter);
     if (applied == null || !mounted) return;
@@ -72,7 +79,7 @@ class _HealthPageState extends State<HealthPage> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: HealthTabRow(
                 selectedTab: _selectedTab,
-                onTabSelected: (tab) => setState(() => _selectedTab = tab),
+                onTabSelected: _selectTab,
               ),
             ),
             Padding(

@@ -61,6 +61,18 @@ void main() {
     expect(find.text('SATURACIÓN O₂'), findsNothing);
   });
 
+  testWidgets('"Historial" shows the readings sent after the page was opened', (tester) async {
+    await openHealth(tester);
+    // A wristband linked later, while the page stays alive behind the navigation bar
+    platform.addReading('HR', 72, DateTime.now().subtract(const Duration(minutes: 1)));
+
+    await tester.tap(find.text('Historial'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sin lecturas esta semana'), findsNothing);
+    expect(find.text('72.0'), findsOneWidget);
+  });
+
   testWidgets('"Historial" averages the week and lists the latest readings with their state', (tester) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day, 9);
