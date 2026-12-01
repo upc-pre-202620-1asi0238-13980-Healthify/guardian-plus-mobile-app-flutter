@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:guardian_plus_app/core/network/api_exception.dart';
@@ -39,6 +40,9 @@ class ApiClient {
   });
 
   static const _timeout = Duration(seconds: 30);
+
+  // Bigger answers (e.g. a week of vital signs) are parsed on another isolate, so the screens keep running
+  static const _backgroundParseBytes = 256 * 1024;
 
   Future<dynamic> get(String path, {bool authenticated = true}) {
     return _send('GET', path, authenticated: authenticated);
@@ -107,10 +111,8 @@ class ApiClient {
 
     _syncClock(response.headers['date']);
 
-    final text = utf8.decode(response.bodyBytes);
-
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final error = _parseError(text, response.statusCode);
+      final error = _parseError(utf8.decode(response.bodyBytes), response.statusCode);
 
       if (authenticated && _isInvalidToken(response, error)) {
         onInvalidToken?.call();
@@ -124,7 +126,8 @@ class ApiClient {
       );
     }
 
-    if (text.isEmpty) {
+    final bytes = response.bodyBytes;
+    if (bytes.isEmpty) {
       // Deleting or toggling a resource may legitimately answer without a body
       if (response.statusCode == 204 || method == 'DELETE' || method == 'PATCH' || method == 'PUT') {
         return null;
@@ -132,6 +135,11 @@ class ApiClient {
       throw const ApiException('El servidor no devolvió datos');
     }
 
+    return bytes.length > _backgroundParseBytes ? Isolate.run(() => _parseBody(bytes)) : _parseBody(bytes);
+  }
+
+  static dynamic _parseBody(List<int> bytes) {
+    final text = utf8.decode(bytes);
     try {
       return jsonDecode(text);
     } on FormatException {
