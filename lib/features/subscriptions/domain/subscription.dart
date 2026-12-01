@@ -6,6 +6,10 @@ class Subscription {
   final DateTime? currentPeriodStart;
   final DateTime? currentPeriodEnd;
   final bool cancelAtPeriodEnd;
+
+  /// The cheaper plan the subscription moves to when the current period ends,
+  /// or null when no change is scheduled.
+  final String? scheduledPlanId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -17,6 +21,7 @@ class Subscription {
     required this.currentPeriodStart,
     required this.currentPeriodEnd,
     required this.cancelAtPeriodEnd,
+    this.scheduledPlanId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -30,8 +35,14 @@ class Subscription {
 
   bool get canRequestCancellation => isActive && !cancelAtPeriodEnd;
 
+  bool get hasScheduledPlanChange => scheduledPlanId != null;
+
+  // Renewing while a downgrade waits would pay for the plan about to be left
   bool get canRequestRenewal =>
-      isActive && !cancelAtPeriodEnd && currentPeriodEnd != null;
+      isActive &&
+      !cancelAtPeriodEnd &&
+      !hasScheduledPlanChange &&
+      currentPeriodEnd != null;
 }
 
 class SubscriptionPlan {

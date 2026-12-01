@@ -67,6 +67,28 @@ class SubscriptionsApi {
     return json as Map<String, dynamic>;
   }
 
+  Future<Map<String, dynamic>> initiatePlanChangePayment({
+    required String subscriptionId,
+    required String newPlanId,
+  }) async {
+    final json = await client.post(
+      'subscriptions/$subscriptionId/plan-change/payment',
+      body: {'newPlanId': newPlanId},
+    );
+
+    return json as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> cancelScheduledPlanChange(
+    String subscriptionId,
+  ) async {
+    final json = await client.delete(
+      'subscriptions/$subscriptionId/scheduled-plan-change',
+    );
+
+    return json as Map<String, dynamic>;
+  }
+
   Future<Map<String, dynamic>> changePlan({
     required String subscriptionId,
     required String newPlanId,

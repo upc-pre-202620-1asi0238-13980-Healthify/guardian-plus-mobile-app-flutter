@@ -737,7 +737,6 @@
     "subscriptionOperationFailed":  "No se pudo completar la operación. Actualiza el estado e inténtalo nuevamente.",
     "subscriptionStripeNotConfigured":  "Los pagos no están disponibles en este momento.",
     "subscriptionStateChanged":  "Tu suscripción cambió. Revisa el estado actualizado.",
-    "subscriptionPaidChangeUnavailable":  "El cambio directo a este plan no está disponible.",
     "subscriptionPendingNotice":  "Tienes una suscripción pendiente. Completa el pago del mismo plan.",
     "subscriptionScheduled":  "Cancelación programada",
     "subscriptionContinue":  "Continuar",
@@ -755,5 +754,19 @@
     "planGateLockedTitle":  "Función no incluida en tu plan",
     "planGateAvailableFromGuardianPlus":  "Disponible desde Guardian+",
     "planGateAvailableInCuidadoPro":  "Disponible en Cuidado Pro",
-    "planGateUpgrade":  "Mejorar plan"
+    "planGateUpgrade":  "Mejorar plan",
+    "subscriptionUpgrade":  "Mejorar a este plan",
+    "subscriptionDowngrade":  "Cambiar al terminar el período",
+    "subscriptionChangeScheduled":  "Cambio programado",
+    "subscriptionConfirmUpgrade":  "Mejorar plan",
+    "subscriptionUpgradeBody":  "Hoy pagas solo la diferencia por los días que quedan de tu período. Tu renovación sigue siendo el {date}.",
+    "subscriptionUpgradeFromFreeBody":  "Pagas el plan completo y tu nuevo período empieza hoy.",
+    "subscriptionAmountToday":  "{amount} hoy",
+    "subscriptionConfirmDowngrade":  "Cambiar de plan",
+    "subscriptionDowngradeBody":  "Sigues con {currentPlan} hasta el {date}, el período que ya pagaste. Después pasarás a este plan; no pierdes nada de lo pagado.",
+    "subscriptionScheduleChange":  "Programar cambio",
+    "subscriptionScheduledChangeNotice":  "Tu plan cambiará a {plan} el {date}.",
+    "subscriptionKeepCurrentPlan":  "Mantener mi plan actual",
+    "subscriptionDowngradeScheduled":  "Listo: el cambio se aplicará al terminar tu período actual.",
+    "subscriptionScheduledChangeCancelled":  "Mantendrás tu plan actual."
 }

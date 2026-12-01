@@ -15,7 +15,28 @@ enum PlanMessage {
   stripeNotConfigured,
   stateChanged,
   cancellationSucceeded,
+  downgradeScheduled,
+  scheduledChangeCancelled,
 }
+
+/// What choosing a plan does for the current subscription; the same rules the
+/// platform enforces.
+enum PlanChoice {
+  /// No subscription yet.
+  subscribe,
+
+  /// The pending subscription of this paid plan still needs its first payment.
+  payPending,
+
+  /// A more expensive plan: the difference is paid now and applies at once.
+  upgrade,
+
+  /// A cheaper plan: it applies when the period already paid ends.
+  downgrade,
+}
+
+/// Smallest charge Stripe accepts, which the platform applies to an upgrade.
+const _minimumCharge = 2.0;
 
 class MyPlanViewModel extends ChangeNotifier {
   final SubscriptionRepository repository;
@@ -75,27 +96,85 @@ class MyPlanViewModel extends ChangeNotifier {
       !_loadFailed &&
       !awaitingConfirmation;
 
-  bool canSelectPlan(SubscriptionPlan plan) {
-    if (!canMutate || !plan.active) return false;
+  SubscriptionPlan? planById(String? id) {
+    for (final plan in _plans) {
+      if (plan.id == id) return plan;
+    }
+    return null;
+  }
+
+  /// The plan a downgrade moves to at the end of the period, if one is
+  /// scheduled.
+  SubscriptionPlan? get scheduledPlan => planById(current?.scheduledPlanId);
+
+  PlanChoice? choiceFor(SubscriptionPlan plan) {
+    if (!plan.active) return null;
 
     final subscription = current;
 
-    if (subscription == null) return true;
+    if (subscription == null) return PlanChoice.subscribe;
 
+    // A pending payment is finished first, on the same plan
     if (subscription.isPending) {
-      return subscription.planId == plan.id;
+      return subscription.planId == plan.id && plan.requiresPayment
+          ? PlanChoice.payPending
+          : null;
     }
 
-    return subscription.isActive &&
-        !subscription.isCancellationScheduled &&
-        subscription.planId != plan.id &&
-        plan.isFree;
+    final from = currentPlan;
+
+    if (!subscription.isActive ||
+        subscription.isCancellationScheduled ||
+        subscription.planId == plan.id ||
+        subscription.scheduledPlanId == plan.id ||
+        from == null) {
+      return null;
+    }
+
+    return plan.price > from.price ? PlanChoice.upgrade : PlanChoice.downgrade;
+  }
+
+  bool canSelectPlan(SubscriptionPlan plan) =>
+      canMutate && choiceFor(plan) != null;
+
+  /// What an upgrade costs today, as the platform charges it: the difference
+  /// for the rest of the period, or the whole plan coming from a free one.
+  double? upgradeAmount(SubscriptionPlan plan, {DateTime? now}) {
+    final subscription = current;
+    final from = currentPlan;
+
+    if (choiceFor(plan) != PlanChoice.upgrade ||
+        subscription == null ||
+        from == null) {
+      return null;
+    }
+
+    if (from.isFree) return plan.price;
+
+    final start = subscription.currentPeriodStart;
+    final end = subscription.currentPeriodEnd;
+
+    if (start == null || end == null) return null;
+
+    final difference = plan.price - from.price;
+    final period = end.difference(start).inSeconds;
+    final remaining = end.difference(now ?? DateTime.now()).inSeconds;
+
+    if (period <= 0) return null;
+
+    final prorated = difference * remaining.clamp(0, period) / period;
+    final floor = _minimumCharge < difference ? _minimumCharge : difference;
+
+    return ((prorated < floor ? floor : prorated) * 100).round() / 100;
   }
 
   bool get canRenew =>
       canMutate &&
       current?.canRequestRenewal == true &&
       currentPlan?.requiresPayment == true;
+
+  bool get canKeepCurrentPlan =>
+      canMutate && current?.hasScheduledPlanChange == true;
 
   bool get canCancel => canMutate && current?.canRequestCancellation == true;
 
@@ -218,7 +297,8 @@ class MyPlanViewModel extends ChangeNotifier {
         before.planId == after.planId &&
         before.status == after.status &&
         before.currentPeriodEnd == after.currentPeriodEnd &&
-        before.cancelAtPeriodEnd == after.cancelAtPeriodEnd;
+        before.cancelAtPeriodEnd == after.cancelAtPeriodEnd &&
+        before.scheduledPlanId == after.scheduledPlanId;
   }
 
   Future<bool> _run(Future<void> Function() operation) async {
@@ -255,7 +335,13 @@ class MyPlanViewModel extends ChangeNotifier {
   }
 
   Future<void> selectPlan(SubscriptionPlan plan) async {
-    if (!canSelectPlan(plan)) return;
+    final choice = canMutate ? choiceFor(plan) : null;
+
+    if (choice == null) return;
+
+    if (choice == PlanChoice.upgrade) return _upgrade(plan);
+
+    if (choice == PlanChoice.downgrade) return _scheduleDowngrade(plan);
 
     if (plan.requiresPayment && !paymentService.isConfigured) {
       _message = PlanMessage.stripeNotConfigured;
@@ -287,14 +373,7 @@ class MyPlanViewModel extends ChangeNotifier {
       } else if (existing.isPending) {
         subscription = existing;
       } else {
-        if (!plan.isFree) {
-          throw StateError('Paid plan changes are unavailable');
-        }
-
-        subscription = await repository.changePlan(
-          subscriptionId: existing.id,
-          newPlanId: plan.id,
-        );
+        throw StateError('An active subscription changes plan elsewhere');
       }
 
       if (_disposed) return;
@@ -323,6 +402,91 @@ class MyPlanViewModel extends ChangeNotifier {
 
         _message = PlanMessage.updated;
       }
+    });
+  }
+
+  Future<void> _upgrade(SubscriptionPlan plan) async {
+    if (!paymentService.isConfigured) {
+      _message = PlanMessage.stripeNotConfigured;
+      _emit();
+      return;
+    }
+
+    final previous = current!;
+
+    await _run(() async {
+      await _readSummary();
+
+      if (_disposed) return;
+
+      if (!_sameState(previous, current)) {
+        _message = PlanMessage.stateChanged;
+        return;
+      }
+
+      final payment = await repository.initiatePlanChangePayment(
+        subscriptionId: previous.id,
+        newPlanId: plan.id,
+      );
+
+      // Confirmed once the platform shows the subscription on the new plan
+      await _handlePayment(payment, subscription: previous, plan: plan);
+    });
+  }
+
+  Future<void> _scheduleDowngrade(SubscriptionPlan plan) async {
+    final previous = current!;
+
+    await _run(() async {
+      await _readSummary();
+
+      if (_disposed) return;
+
+      if (!_sameState(previous, current)) {
+        _message = PlanMessage.stateChanged;
+        return;
+      }
+
+      await repository.changePlan(
+        subscriptionId: previous.id,
+        newPlanId: plan.id,
+      );
+
+      await _readSummary();
+
+      if (current?.scheduledPlanId != plan.id) {
+        throw StateError('Plan change not scheduled');
+      }
+
+      _message = PlanMessage.downgradeScheduled;
+    });
+  }
+
+  /// Drops the scheduled downgrade, so the current plan continues.
+  Future<void> keepCurrentPlan() async {
+    if (!canKeepCurrentPlan) return;
+
+    final previous = current!;
+
+    await _run(() async {
+      await _readSummary();
+
+      if (_disposed) return;
+
+      if (!_sameState(previous, current)) {
+        _message = PlanMessage.stateChanged;
+        return;
+      }
+
+      await repository.cancelScheduledPlanChange(previous.id);
+
+      await _readSummary();
+
+      if (current?.hasScheduledPlanChange != false) {
+        throw StateError('Scheduled change not cancelled');
+      }
+
+      _message = PlanMessage.scheduledChangeCancelled;
     });
   }
 
