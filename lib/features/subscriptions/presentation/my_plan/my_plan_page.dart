@@ -57,6 +57,17 @@ class _MyPlanPageState extends State<MyPlanPage> {
     };
   }
 
+  String _amount(double value, String currency) {
+    final locale = Localizations.localeOf(context);
+
+    return currency.toUpperCase() == 'PEN'
+        ? 'S/ ${NumberFormat.decimalPatternDigits(locale: locale.languageCode == 'es' ? 'es_PE' : locale.toString(), decimalDigits: 2).format(value)}'
+        : NumberFormat.simpleCurrency(
+            locale: locale.toString(),
+            name: currency.toUpperCase(),
+          ).format(value);
+  }
+
   String _price(SubscriptionPlan plan) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context);
@@ -111,6 +122,9 @@ class _MyPlanPageState extends State<MyPlanPage> {
       PlanMessage.stripeNotConfigured => l10n.subscriptionStripeNotConfigured,
       PlanMessage.stateChanged => l10n.subscriptionStateChanged,
       PlanMessage.cancellationSucceeded => l10n.myPlanCancellationSuccess,
+      PlanMessage.downgradeScheduled => l10n.subscriptionDowngradeScheduled,
+      PlanMessage.scheduledChangeCancelled =>
+        l10n.subscriptionScheduledChangeCancelled,
       null => null,
     };
   }
@@ -169,16 +183,45 @@ class _MyPlanPageState extends State<MyPlanPage> {
 
   Future<void> _select(SubscriptionPlan plan) async {
     final l10n = context.l10n;
+    final periodEnd = _date(state.current?.currentPeriodEnd);
+    final upgradeAmount = state.upgradeAmount(plan);
 
-    final confirmed = await _confirm(
-      title: l10n.subscriptionConfirmSelection,
-      body: plan.requiresPayment
-          ? l10n.subscriptionConfirmPaidBody
-          : l10n.subscriptionConfirmFreeBody,
-      confirmLabel: l10n.subscriptionContinue,
-      planName: plan.name,
-      amount: _price(plan),
-    );
+    final confirmed = switch (state.choiceFor(plan)) {
+      // Upgrade: only the difference for the rest of the period is paid today
+      PlanChoice.upgrade => await _confirm(
+        title: l10n.subscriptionConfirmUpgrade,
+        body: state.currentPlan?.isFree == true
+            ? l10n.subscriptionUpgradeFromFreeBody
+            : l10n.subscriptionUpgradeBody(periodEnd),
+        confirmLabel: l10n.subscriptionContinue,
+        planName: plan.name,
+        amount: upgradeAmount == null
+            ? _price(plan)
+            : l10n.subscriptionAmountToday(
+                _amount(upgradeAmount, plan.currency),
+              ),
+      ),
+      // Downgrade: the period already paid keeps its plan
+      PlanChoice.downgrade => await _confirm(
+        title: l10n.subscriptionConfirmDowngrade,
+        body: l10n.subscriptionDowngradeBody(
+          state.currentPlan?.name ?? l10n.myPlanGuardianPlan,
+          periodEnd,
+        ),
+        confirmLabel: l10n.subscriptionScheduleChange,
+        planName: plan.name,
+        amount: _price(plan),
+      ),
+      _ => await _confirm(
+        title: l10n.subscriptionConfirmSelection,
+        body: plan.requiresPayment
+            ? l10n.subscriptionConfirmPaidBody
+            : l10n.subscriptionConfirmFreeBody,
+        confirmLabel: l10n.subscriptionContinue,
+        planName: plan.name,
+        amount: _price(plan),
+      ),
+    };
 
     if (mounted && confirmed) {
       await state.selectPlan(plan);
@@ -302,6 +345,21 @@ class _MyPlanPageState extends State<MyPlanPage> {
                 ),
         ),
         const SizedBox(height: 16),
+        if (state.scheduledPlan case final scheduled?) ...[
+          ProfileInfoBanner(
+            text: l10n.subscriptionScheduledChangeNotice(
+              scheduled.name,
+              _date(subscription.currentPeriodEnd),
+            ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: state.canKeepCurrentPlan ? state.keepCurrentPlan : null,
+            icon: const Icon(Icons.undo_rounded),
+            label: Text(l10n.subscriptionKeepCurrentPlan),
+          ),
+          const SizedBox(height: 8),
+        ],
         if (subscription.isCancellationScheduled)
           ProfileInfoBanner(
             text:
@@ -333,16 +391,17 @@ class _MyPlanPageState extends State<MyPlanPage> {
 
     final samePlan = current?.planId == plan.id;
     final pending = current?.isPending == true;
+    final scheduled = current?.scheduledPlanId == plan.id;
 
-    final String label;
-
-    if (samePlan && pending && plan.requiresPayment) {
-      label = l10n.subscriptionResumePayment;
-    } else if (samePlan && !pending) {
-      label = l10n.subscriptionSelected;
-    } else {
-      label = l10n.subscriptionSelect;
-    }
+    final label = switch (state.choiceFor(plan)) {
+      PlanChoice.payPending => l10n.subscriptionResumePayment,
+      PlanChoice.upgrade => l10n.subscriptionUpgrade,
+      PlanChoice.downgrade => l10n.subscriptionDowngrade,
+      PlanChoice.subscribe => l10n.subscriptionSelect,
+      null when scheduled => l10n.subscriptionChangeScheduled,
+      null when samePlan && !pending => l10n.subscriptionSelected,
+      null => l10n.subscriptionSelect,
+    };
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -388,14 +447,6 @@ class _MyPlanPageState extends State<MyPlanPage> {
               onPressed: state.canSelectPlan(plan) ? () => _select(plan) : null,
               child: Text(label),
             ),
-            if (!samePlan && current?.isActive == true && plan.requiresPayment)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.subscriptionPaidChangeUnavailable,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
           ],
         ),
       ),

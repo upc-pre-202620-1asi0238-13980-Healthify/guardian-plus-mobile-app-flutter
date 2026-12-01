@@ -119,6 +119,26 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
   }
 
   @override
+  Future<PaymentInitiation> initiatePlanChangePayment({
+    required String subscriptionId,
+    required String newPlanId,
+  }) async {
+    final json = await api.initiatePlanChangePayment(
+      subscriptionId: subscriptionId,
+      newPlanId: newPlanId,
+    );
+
+    return _paymentFromJson(json);
+  }
+
+  @override
+  Future<Subscription> cancelScheduledPlanChange(String subscriptionId) async {
+    final json = await api.cancelScheduledPlanChange(subscriptionId);
+
+    return _subscriptionFromJson(json);
+  }
+
+  @override
   Future<Subscription> changePlan({
     required String subscriptionId,
     required String newPlanId,
@@ -171,6 +191,7 @@ class SubscriptionRepositoryImpl implements SubscriptionRepository {
       currentPeriodStart: _nullableDate(json['currentPeriodStart']),
       currentPeriodEnd: _nullableDate(json['currentPeriodEnd']),
       cancelAtPeriodEnd: json['cancelAtPeriodEnd'] == true,
+      scheduledPlanId: json['scheduledPlanId'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );

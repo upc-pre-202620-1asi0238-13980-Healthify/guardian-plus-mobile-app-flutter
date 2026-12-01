@@ -2670,10 +2670,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your subscription changed. Review its updated status.';
 
   @override
-  String get subscriptionPaidChangeUnavailable =>
-      'Switching directly to this plan is unavailable.';
-
-  @override
   String get subscriptionPendingNotice =>
       'You have a pending subscription. Complete the payment for the same plan.';
 
@@ -2727,4 +2723,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planGateUpgrade => 'Upgrade plan';
+
+  @override
+  String get subscriptionUpgrade => 'Upgrade to this plan';
+
+  @override
+  String get subscriptionDowngrade => 'Switch when the period ends';
+
+  @override
+  String get subscriptionChangeScheduled => 'Change scheduled';
+
+  @override
+  String get subscriptionConfirmUpgrade => 'Upgrade plan';
+
+  @override
+  String subscriptionUpgradeBody(String date) {
+    return 'Today you only pay the difference for the days left in your period. Your renewal stays on $date.';
+  }
+
+  @override
+  String get subscriptionUpgradeFromFreeBody =>
+      'You pay the whole plan and your new period starts today.';
+
+  @override
+  String subscriptionAmountToday(String amount) {
+    return '$amount today';
+  }
+
+  @override
+  String get subscriptionConfirmDowngrade => 'Change plan';
+
+  @override
+  String subscriptionDowngradeBody(String currentPlan, String date) {
+    return 'You keep $currentPlan until $date, the period you already paid for. Then you move to this plan; nothing you paid is lost.';
+  }
+
+  @override
+  String get subscriptionScheduleChange => 'Schedule change';
+
+  @override
+  String subscriptionScheduledChangeNotice(String plan, String date) {
+    return 'Your plan will change to $plan on $date.';
+  }
+
+  @override
+  String get subscriptionKeepCurrentPlan => 'Keep my current plan';
+
+  @override
+  String get subscriptionDowngradeScheduled =>
+      'Done: the change applies when your current period ends.';
+
+  @override
+  String get subscriptionScheduledChangeCancelled =>
+      'You will keep your current plan.';
 }

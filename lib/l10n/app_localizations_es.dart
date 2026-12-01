@@ -2699,10 +2699,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu suscripción cambió. Revisa el estado actualizado.';
 
   @override
-  String get subscriptionPaidChangeUnavailable =>
-      'El cambio directo a este plan no está disponible.';
-
-  @override
   String get subscriptionPendingNotice =>
       'Tienes una suscripción pendiente. Completa el pago del mismo plan.';
 
@@ -2756,4 +2752,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get planGateUpgrade => 'Mejorar plan';
+
+  @override
+  String get subscriptionUpgrade => 'Mejorar a este plan';
+
+  @override
+  String get subscriptionDowngrade => 'Cambiar al terminar el período';
+
+  @override
+  String get subscriptionChangeScheduled => 'Cambio programado';
+
+  @override
+  String get subscriptionConfirmUpgrade => 'Mejorar plan';
+
+  @override
+  String subscriptionUpgradeBody(String date) {
+    return 'Hoy pagas solo la diferencia por los días que quedan de tu período. Tu renovación sigue siendo el $date.';
+  }
+
+  @override
+  String get subscriptionUpgradeFromFreeBody =>
+      'Pagas el plan completo y tu nuevo período empieza hoy.';
+
+  @override
+  String subscriptionAmountToday(String amount) {
+    return '$amount hoy';
+  }
+
+  @override
+  String get subscriptionConfirmDowngrade => 'Cambiar de plan';
+
+  @override
+  String subscriptionDowngradeBody(String currentPlan, String date) {
+    return 'Sigues con $currentPlan hasta el $date, el período que ya pagaste. Después pasarás a este plan; no pierdes nada de lo pagado.';
+  }
+
+  @override
+  String get subscriptionScheduleChange => 'Programar cambio';
+
+  @override
+  String subscriptionScheduledChangeNotice(String plan, String date) {
+    return 'Tu plan cambiará a $plan el $date.';
+  }
+
+  @override
+  String get subscriptionKeepCurrentPlan => 'Mantener mi plan actual';
+
+  @override
+  String get subscriptionDowngradeScheduled =>
+      'Listo: el cambio se aplicará al terminar tu período actual.';
+
+  @override
+  String get subscriptionScheduledChangeCancelled =>
+      'Mantendrás tu plan actual.';
 }

@@ -4520,12 +4520,6 @@ abstract class AppLocalizations {
   /// **'Your subscription changed. Review its updated status.'**
   String get subscriptionStateChanged;
 
-  /// No description provided for @subscriptionPaidChangeUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Switching directly to this plan is unavailable.'**
-  String get subscriptionPaidChangeUnavailable;
-
   /// No description provided for @subscriptionPendingNotice.
   ///
   /// In en, this message translates to:
@@ -4633,6 +4627,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade plan'**
   String get planGateUpgrade;
+
+  /// No description provided for @subscriptionUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to this plan'**
+  String get subscriptionUpgrade;
+
+  /// No description provided for @subscriptionDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch when the period ends'**
+  String get subscriptionDowngrade;
+
+  /// No description provided for @subscriptionChangeScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Change scheduled'**
+  String get subscriptionChangeScheduled;
+
+  /// No description provided for @subscriptionConfirmUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get subscriptionConfirmUpgrade;
+
+  /// No description provided for @subscriptionUpgradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you only pay the difference for the days left in your period. Your renewal stays on {date}.'**
+  String subscriptionUpgradeBody(String date);
+
+  /// No description provided for @subscriptionUpgradeFromFreeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the whole plan and your new period starts today.'**
+  String get subscriptionUpgradeFromFreeBody;
+
+  /// No description provided for @subscriptionAmountToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} today'**
+  String subscriptionAmountToday(String amount);
+
+  /// No description provided for @subscriptionConfirmDowngrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get subscriptionConfirmDowngrade;
+
+  /// No description provided for @subscriptionDowngradeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You keep {currentPlan} until {date}, the period you already paid for. Then you move to this plan; nothing you paid is lost.'**
+  String subscriptionDowngradeBody(String currentPlan, String date);
+
+  /// No description provided for @subscriptionScheduleChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule change'**
+  String get subscriptionScheduleChange;
+
+  /// No description provided for @subscriptionScheduledChangeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan will change to {plan} on {date}.'**
+  String subscriptionScheduledChangeNotice(String plan, String date);
+
+  /// No description provided for @subscriptionKeepCurrentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my current plan'**
+  String get subscriptionKeepCurrentPlan;
+
+  /// No description provided for @subscriptionDowngradeScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: the change applies when your current period ends.'**
+  String get subscriptionDowngradeScheduled;
+
+  /// No description provided for @subscriptionScheduledChangeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'You will keep your current plan.'**
+  String get subscriptionScheduledChangeCancelled;
 }
 
 class _AppLocalizationsDelegate

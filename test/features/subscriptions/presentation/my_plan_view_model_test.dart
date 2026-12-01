@@ -38,6 +38,25 @@ const premium = SubscriptionPlan(
   ],
 );
 
+const pro = SubscriptionPlan(
+  id: 'pro',
+  name: 'Cuidado Pro',
+  price: 39.90,
+  currency: 'PEN',
+  billingCycle: 'MONTHLY',
+  active: true,
+  requiresPayment: true,
+  entitlementCodes: [
+    'BASIC_REMINDERS',
+    'EMERGENCY_ALERTS',
+    'FALL_DETECTION',
+    'GEOFENCING',
+    'HEALTH_MONITORING',
+    'REAL_TIME_LOCATION',
+    'LOCATION_HISTORY',
+  ],
+);
+
 final periodStart = DateTime.utc(2026, 11, 26);
 final periodEnd = DateTime.utc(2026, 12, 26);
 final renewedEnd = DateTime.utc(2027, 1, 26);
@@ -47,6 +66,7 @@ Subscription createSubscription({
   String status = 'ACTIVE',
   DateTime? end,
   bool cancellationScheduled = false,
+  String? scheduledPlanId,
 }) {
   return Subscription(
     id: 'subscription-1',
@@ -56,6 +76,7 @@ Subscription createSubscription({
     currentPeriodStart: status == 'PENDING' ? null : periodStart,
     currentPeriodEnd: status == 'PENDING' ? null : (end ?? periodEnd),
     cancelAtPeriodEnd: cancellationScheduled,
+    scheduledPlanId: scheduledPlanId,
     createdAt: periodStart,
     updatedAt: periodStart,
   );
@@ -67,6 +88,7 @@ SubscriptionSummary createSummary({
   DateTime? end,
   bool cancellationScheduled = false,
   bool includeEntitlements = true,
+  String? scheduledPlanId,
 }) {
   return SubscriptionSummary(
     subscription: createSubscription(
@@ -74,6 +96,7 @@ SubscriptionSummary createSummary({
       status: status,
       end: end,
       cancellationScheduled: cancellationScheduled,
+      scheduledPlanId: scheduledPlanId,
     ),
     entitlements: status == 'PENDING' || !includeEntitlements
         ? []
@@ -94,7 +117,10 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   int activationRequests = 0;
   int renewalRequests = 0;
   int changePlanRequests = 0;
+  int planChangePaymentRequests = 0;
   int cancellationRequests = 0;
+
+  List<SubscriptionPlan> plans = [basic, premium];
 
   PaymentInitiation payment = const PaymentInitiation(
     provider: 'stripe',
@@ -109,7 +135,7 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
       throw StateError('Catalog unavailable');
     }
 
-    return [basic, premium];
+    return plans;
   }
 
   @override
@@ -159,9 +185,32 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   }) async {
     changePlanRequests++;
 
-    final plan = newPlanId == basic.id ? basic : premium;
+    // A cheaper plan waits for the end of the period: the current one stays
+    final current = plans.firstWhere(
+      (plan) => plan.id == summary!.subscription.planId,
+    );
 
-    summary = createSummary(plan: plan);
+    summary = createSummary(plan: current, scheduledPlanId: newPlanId);
+
+    return summary!.subscription;
+  }
+
+  @override
+  Future<PaymentInitiation> initiatePlanChangePayment({
+    required String subscriptionId,
+    required String newPlanId,
+  }) async {
+    planChangePaymentRequests++;
+    return payment;
+  }
+
+  @override
+  Future<Subscription> cancelScheduledPlanChange(String subscriptionId) async {
+    final current = plans.firstWhere(
+      (plan) => plan.id == summary!.subscription.planId,
+    );
+
+    summary = createSummary(plan: current);
 
     return summary!.subscription;
   }
@@ -446,15 +495,26 @@ void main() {
       expect(viewModel.message, PlanMessage.stripeNotConfigured);
     });
 
-    test('blocks unsupported direct paid plan changes', () async {
+    test('upgrades from Basic by paying the whole plan', () async {
       repository.summary = createSummary(plan: basic);
 
+      paymentService.onPresent = () {
+        repository.summary = createSummary(plan: premium);
+      };
+
       await viewModel.load();
+
+      expect(viewModel.choiceFor(premium), PlanChoice.upgrade);
+      expect(viewModel.upgradeAmount(premium), 29.90);
+
       await viewModel.selectPlan(premium);
 
-      expect(viewModel.canSelectPlan(premium), isFalse);
+      expect(repository.planChangePaymentRequests, 1);
       expect(repository.changePlanRequests, 0);
-      expect(repository.activationRequests, 0);
+      expect(paymentService.presentations, 1);
+      expect(viewModel.current?.planId, premium.id);
+      expect(viewModel.summary?.entitlements.length, 6);
+      expect(viewModel.message, PlanMessage.updated);
     });
 
     test('prevents concurrent activation requests', () async {
@@ -531,6 +591,52 @@ void main() {
       await viewModel.renew();
 
       expect(repository.renewalRequests, 0);
+    });
+
+    test('charges only the difference left in the period to upgrade', () async {
+      repository.plans = [basic, premium, pro];
+      repository.summary = createSummary(plan: premium);
+
+      await viewModel.load();
+
+      // Halfway through the period: half of the S/ 10 difference
+      final halfway = periodStart.add(periodEnd.difference(periodStart) ~/ 2);
+      expect(viewModel.upgradeAmount(pro, now: halfway), 5.0);
+      // Near the end the provider minimum applies
+      expect(
+        viewModel.upgradeAmount(
+          pro,
+          now: periodEnd.subtract(const Duration(hours: 1)),
+        ),
+        2.0,
+      );
+      // A cheaper plan is not paid now
+      expect(viewModel.choiceFor(basic), PlanChoice.downgrade);
+      expect(viewModel.upgradeAmount(basic), isNull);
+    });
+
+    test('keeps the paid plan until the period ends on a downgrade', () async {
+      repository.summary = createSummary(plan: premium);
+
+      await viewModel.load();
+      await viewModel.selectPlan(basic);
+
+      expect(repository.changePlanRequests, 1);
+      expect(paymentService.presentations, 0);
+      expect(viewModel.current?.planId, premium.id);
+      expect(viewModel.current?.scheduledPlanId, basic.id);
+      expect(viewModel.scheduledPlan, basic);
+      expect(viewModel.summary?.entitlements.length, 6);
+      expect(viewModel.message, PlanMessage.downgradeScheduled);
+      // Renewing now would pay for the plan about to be left
+      expect(viewModel.canRenew, isFalse);
+      expect(viewModel.canSelectPlan(basic), isFalse);
+
+      await viewModel.keepCurrentPlan();
+
+      expect(viewModel.current?.scheduledPlanId, isNull);
+      expect(viewModel.message, PlanMessage.scheduledChangeCancelled);
+      expect(viewModel.canRenew, isTrue);
     });
 
     test('schedules cancellation without removing access', () async {
