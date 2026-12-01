@@ -42,8 +42,7 @@ class PlanGate extends StatefulWidget {
 }
 
 class _PlanGateState extends State<PlanGate> {
-  late final EntitlementStore _store =
-      widget.store ?? getIt<EntitlementStore>();
+  late final EntitlementStore _store = widget.store ?? getIt<EntitlementStore>();
 
   // The screen of [PlanGate.builder], built once while allowed so its view
   // model is created once
@@ -57,9 +56,7 @@ class _PlanGateState extends State<PlanGate> {
         if (_store.isLoading) {
           _built = null;
           // A Scaffold, so a pushed route is not left without a background
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         if (!_store.allows(widget.entitlement)) {
           _built = null;
@@ -133,11 +130,7 @@ class PlanLockedView extends StatelessWidget {
                 CircleAvatar(
                   radius: 32,
                   backgroundColor: colors.primaryContainer,
-                  child: Icon(
-                    Icons.lock_outline,
-                    size: 28,
-                    color: colors.primary,
-                  ),
+                  child: Icon(Icons.lock_outline, size: 28, color: colors.primary),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -149,9 +142,7 @@ class PlanLockedView extends StatelessWidget {
                 Text(
                   availability,
                   textAlign: TextAlign.center,
-                  style: text.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
