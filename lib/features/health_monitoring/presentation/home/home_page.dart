@@ -117,12 +117,12 @@ class _HomePageState extends State<HomePage> {
     if (mounted) _viewModel.load();
   }
 
-  // Direct communication (US-23): video first, the platform degrades it to voice or reports what the wearable lacks
-  Future<void> _openVideoCall() async {
+  // Direct communication (US-23): voice or video; the platform degrades or reports what the wearable lacks
+  Future<void> _openCall(CallType type) async {
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (context) => CallPage(viewModel: getIt<CallViewModel>(param1: CallType.video)),
+        builder: (context) => CallPage(viewModel: getIt<CallViewModel>(param1: type)),
       ),
     );
     if (mounted) _viewModel.load();
@@ -161,7 +161,8 @@ class _HomePageState extends State<HomePage> {
                 onComingSoon: _showComingSoon,
                 onLinkWristbandTap: _linkWristband,
                 onWristbandTap: _openWristband,
-                onVideoTap: _openVideoCall,
+                onCallTap: () => _openCall(CallType.voice),
+                onVideoTap: () => _openCall(CallType.video),
                 onLocationTap: _openLocation,
               ),
             };
@@ -183,6 +184,7 @@ class _HomeContent extends StatelessWidget {
   final VoidCallback onComingSoon;
   final VoidCallback onLinkWristbandTap;
   final VoidCallback onWristbandTap;
+  final VoidCallback onCallTap;
   final VoidCallback onVideoTap;
   final VoidCallback onLocationTap;
 
@@ -197,6 +199,7 @@ class _HomeContent extends StatelessWidget {
     required this.onComingSoon,
     required this.onLinkWristbandTap,
     required this.onWristbandTap,
+    required this.onCallTap,
     required this.onVideoTap,
     required this.onLocationTap,
   });
@@ -237,8 +240,8 @@ class _HomeContent extends StatelessWidget {
           onWristbandTap: onWristbandTap,
         ),
         gap,
-        // Calling by phone is still pending; video and location open the mobility_geofencing screens
-        QuickActionsRow(onCallTap: onComingSoon, onVideoTap: onVideoTap, onLocationTap: onLocationTap),
+        // Direct communication and location open the mobility_geofencing screens
+        QuickActionsRow(onCallTap: onCallTap, onVideoTap: onVideoTap, onLocationTap: onLocationTap),
         gap,
         SectionTitle(title: 'Signos vitales', action: 'Ver detalle', onActionTap: onSeeVitalsTap),
         gap,

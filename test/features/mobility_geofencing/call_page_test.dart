@@ -46,6 +46,23 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('voice call: starts directly as voice without camera-degradation notice', (tester) async {
+    final repository = FakeCommunicationRepository()
+      ..capabilities = testCapabilities(CommunicationCapability.videoAndAudio)
+      ..onStartCall = ((type) async => testSession(type: type));
+    final viewModel = _viewModel(repository, type: CallType.voice);
+
+    await _show(tester, viewModel);
+
+    expect(viewModel.state.phase, CallPhase.voiceActive);
+    expect(find.text('Llamada de voz en curso'), findsOneWidget);
+    expect(find.textContaining('Modelo sin cámara detectado'), findsNothing);
+    expect(find.byIcon(Icons.videocam_outlined), findsNothing);
+    expect(repository.startCalls, 1);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('audio-only wearable: informs the degradation and keeps a voice call', (tester) async {
     final repository = FakeCommunicationRepository()
       ..capabilities = testCapabilities(CommunicationCapability.audioOnly)

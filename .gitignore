@@ -120,3 +120,5 @@ app.*.symbols
 
 # Local build-time values (Stripe publishable key); copy dart_defines/local.example.json
 dart_defines/local.json
+# Widget Preview related
+.widget_preview/
