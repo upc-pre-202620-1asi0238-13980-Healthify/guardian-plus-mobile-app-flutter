@@ -8,6 +8,8 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/live_v
 import 'package:guardian_plus_app/features/health_monitoring/presentation/live_vitals/live_vitals_view_model.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_page.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
+import 'package:guardian_plus_app/features/subscriptions/domain/entitlement_codes.dart';
+import 'package:guardian_plus_app/features/subscriptions/presentation/plan_gate/plan_gate.dart';
 
 /// Health tab of the bottom bar: shared header, the "Ahora · Historial" tabs and the search bar over both.
 class HealthPage extends StatefulWidget {
@@ -79,8 +81,15 @@ class _HealthPageState extends State<HealthPage> {
             ),
             Expanded(
               child: switch (_selectedTab) {
-                HealthTab.now => LiveVitalsPage(viewModel: _liveVitals, filter: _filter),
-                HealthTab.history => VitalHistoryPage(viewModel: _history),
+                // The page owns the view models, so the gates may rebuild these screens
+                HealthTab.now => PlanGate(
+                  entitlement: EntitlementCodes.healthMonitoring,
+                  child: LiveVitalsPage(viewModel: _liveVitals, filter: _filter),
+                ),
+                HealthTab.history => PlanGate(
+                  entitlement: EntitlementCodes.vitalSignsHistory,
+                  child: VitalHistoryPage(viewModel: _history),
+                ),
               },
             ),
           ],

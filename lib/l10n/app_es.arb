@@ -751,5 +751,9 @@
     "subscriptionBenefitLocationHistory":  "Historial de ubicación",
     "subscriptionBenefitSleep":  "Monitoreo del sueño",
     "subscriptionBenefitTreatment":  "Adherencia al tratamiento",
-    "subscriptionBenefitVitals":  "Historial de signos vitales"
+    "subscriptionBenefitVitals":  "Historial de signos vitales",
+    "planGateLockedTitle":  "Función no incluida en tu plan",
+    "planGateAvailableFromGuardianPlus":  "Disponible desde Guardian+",
+    "planGateAvailableInCuidadoPro":  "Disponible en Cuidado Pro",
+    "planGateUpgrade":  "Mejorar plan"
 }

@@ -4609,6 +4609,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vital signs history'**
   String get subscriptionBenefitVitals;
+
+  /// No description provided for @planGateLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feature not included in your plan'**
+  String get planGateLockedTitle;
+
+  /// No description provided for @planGateAvailableFromGuardianPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Available from Guardian+'**
+  String get planGateAvailableFromGuardianPlus;
+
+  /// No description provided for @planGateAvailableInCuidadoPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Available in Cuidado Pro'**
+  String get planGateAvailableInCuidadoPro;
+
+  /// No description provided for @planGateUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get planGateUpgrade;
 }
 
 class _AppLocalizationsDelegate

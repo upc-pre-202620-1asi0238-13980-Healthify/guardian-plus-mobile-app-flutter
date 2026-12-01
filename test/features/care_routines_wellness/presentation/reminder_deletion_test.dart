@@ -12,9 +12,12 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/a
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/activity/activity_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_page.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_view_model.dart';
+import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 import 'package:guardian_plus_app/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import '../../subscriptions/fakes.dart';
 
 /// Today's reminders of the platform, answered from memory; a DELETE cancels the reminder as the platform does.
 class _FakePlatform {
@@ -26,6 +29,7 @@ class _FakePlatform {
     final client = ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/');
     getIt
       ..registerSingleton<ApiClient>(client)
+      ..registerSingleton<EntitlementStore>(fakeEntitlementStore())
       ..registerSingleton<CareContextStore>(
         CareContextStore()..save(const CareContext(
           userAccountId: 'maria',

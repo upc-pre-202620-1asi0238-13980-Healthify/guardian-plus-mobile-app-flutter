@@ -16,6 +16,8 @@ import 'package:guardian_plus_app/features/care_routines_wellness/presentation/c
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_state.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/medication/medication_view_model.dart';
 import 'package:guardian_plus_app/features/care_routines_wellness/presentation/navigation/care_routines_wellness_navigation.dart';
+import 'package:guardian_plus_app/features/subscriptions/domain/entitlement_codes.dart';
+import 'package:guardian_plus_app/features/subscriptions/presentation/plan_gate/plan_gate.dart';
 import 'package:guardian_plus_app/l10n/l10n.dart';
 
 class MedicationPage extends StatefulWidget {
@@ -169,10 +171,19 @@ class _MedicationList extends StatelessWidget {
             onAction: () => onReviewDose(dose),
           ),
         ],
-        const SizedBox(height: 10),
-        RoutineSectionTitle(text: l10n.medicationWeeklyAdherence),
-        const SizedBox(height: 10),
-        _WeeklyAdherenceCard(adherence: state.weeklyAdherence),
+        // The reminders are in every plan; their adherence only in the plans with treatment adherence
+        PlanVisibility(
+          entitlement: EntitlementCodes.treatmentAdherence,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 10),
+              RoutineSectionTitle(text: l10n.medicationWeeklyAdherence),
+              const SizedBox(height: 10),
+              _WeeklyAdherenceCard(adherence: state.weeklyAdherence),
+            ],
+          ),
+        ),
       ],
     );
   }

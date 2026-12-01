@@ -6,8 +6,7 @@ import 'package:guardian_plus_app/features/emergency_alerting/presentation/alert
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/alert_settings/alert_settings_view_model.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/emergency_contacts/emergency_contacts_page.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/presentation/emergency_contacts/emergency_contacts_view_model.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_page.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
+import 'package:guardian_plus_app/features/mobility_geofencing/presentation/navigation/mobility_geofencing_navigation.dart';
 
 // Screens of Emergency & Alerting. Each one gets a fresh view model (registerFactory) and disposes it;
 // every function completes when the user comes back.
@@ -18,17 +17,9 @@ Future<void> openAlertDetail(BuildContext context, String alertId) {
     MaterialPageRoute(
       builder: (context) => AlertDetailPage(
         viewModel: getIt<AlertDetailViewModel>(param1: alertId),
-        onViewMap: () => _openLocation(context),
+        onViewMap: () => openPerimeterMonitoring(context),
       ),
     ),
-  );
-}
-
-// "Ver en mapa": Mobility & Geofencing's live position and safe zones of the person under care
-Future<void> _openLocation(BuildContext context) {
-  return Navigator.push<void>(
-    context,
-    MaterialPageRoute(builder: (context) => PerimeterMonitoringPage(viewModel: getIt<PerimeterMonitoringViewModel>())),
   );
 }
 

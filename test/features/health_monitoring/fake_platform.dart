@@ -15,8 +15,11 @@ import 'package:guardian_plus_app/features/emergency_alerting/application/get_al
 import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/remote/alert_api.dart';
 import 'package:guardian_plus_app/features/emergency_alerting/infrastructure/repositories/alert_repository_impl.dart';
 import 'package:guardian_plus_app/features/health_monitoring/health_monitoring_dependencies.dart';
+import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import '../subscriptions/fakes.dart';
 
 const careRecipientId = 'elena';
 
@@ -39,7 +42,7 @@ class FakePlatform {
 
   /// Registers Health Monitoring in the app's service locator, talking to this platform, with the alert history
   /// and adherence use cases it borrows from the other contexts.
-  void install() {
+  void install({Set<String>? entitlements}) {
     final client = ApiClient(client: MockClient(_answer), baseUrl: 'https://api.test/api/v1/');
     getIt
       ..registerSingleton<ApiClient>(client)
@@ -58,6 +61,8 @@ class FakePlatform {
           careContextStore: getIt<CareContextStore>(),
         ),
       )
+      // Every plan gate open unless a test names the plan's entitlements
+      ..registerSingleton<EntitlementStore>(fakeEntitlementStore(codes: entitlements))
       ..registerSingleton<CareContextStore>(
         CareContextStore()..save(const CareContext(
           userAccountId: 'maria',

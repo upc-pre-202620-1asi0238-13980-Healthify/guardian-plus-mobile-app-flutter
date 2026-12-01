@@ -866,5 +866,9 @@
     "subscriptionBenefitLocationHistory":  "Location history",
     "subscriptionBenefitSleep":  "Sleep monitoring",
     "subscriptionBenefitTreatment":  "Treatment adherence",
-    "subscriptionBenefitVitals":  "Vital signs history"
+    "subscriptionBenefitVitals":  "Vital signs history",
+    "planGateLockedTitle":  "Feature not included in your plan",
+    "planGateAvailableFromGuardianPlus":  "Available from Guardian+",
+    "planGateAvailableInCuidadoPro":  "Available in Cuidado Pro",
+    "planGateUpgrade":  "Upgrade plan"
 }

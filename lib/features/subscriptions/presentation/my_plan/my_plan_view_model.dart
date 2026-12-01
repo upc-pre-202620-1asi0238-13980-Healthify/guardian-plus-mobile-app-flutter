@@ -22,10 +22,15 @@ class MyPlanViewModel extends ChangeNotifier {
   final String subscriberId;
   final StripePaymentService paymentService;
 
+  /// Told about every subscription read, so the plan gates follow a payment
+  /// or a plan change made here.
+  final void Function(SubscriptionSummary? summary)? onSummaryRead;
+
   MyPlanViewModel({
     required this.repository,
     required this.subscriberId,
     StripePaymentService? paymentService,
+    this.onSummaryRead,
   }) : paymentService = paymentService ?? StripePaymentService();
 
   SubscriptionSummary? _summary;
@@ -104,6 +109,8 @@ class MyPlanViewModel extends ChangeNotifier {
     if (!_disposed) {
       _summary = result;
     }
+
+    onSummaryRead?.call(result);
   }
 
   Future<void> _restoreRenewal() async {

@@ -15,9 +15,9 @@ import 'package:guardian_plus_app/features/health_monitoring/presentation/live_v
 import 'package:guardian_plus_app/features/health_monitoring/presentation/vital_history/vital_history_view_model.dart';
 import 'package:guardian_plus_app/features/main/guardian_bottom_bar.dart';
 import 'package:guardian_plus_app/features/main/top_level_destination.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_page.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
+import 'package:guardian_plus_app/features/mobility_geofencing/presentation/navigation/mobility_geofencing_navigation.dart';
 import 'package:guardian_plus_app/features/profile/presentation/navigation/profile_navigation.dart';
+import 'package:guardian_plus_app/features/subscriptions/application/entitlement_store.dart';
 
 /// App shell behind the sign-in: one tab per bounded context, starting on "Inicio". The pages follow the
 /// order of [TopLevelDestination].
@@ -28,14 +28,35 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
+class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
   TopLevelDestination _selected = TopLevelDestination.home;
+
+  // The care context is loaded by now, so the plan gates can learn the plan
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    getIt<EntitlementStore>().refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // A plan paid or changed elsewhere (e.g. the web) shows up when coming back
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) getIt<EntitlementStore>().refresh();
+  }
 
   void _open(TopLevelDestination tab) => setState(() => _selected = tab);
 
   // Back to the login with nothing left behind: the tabs and their view models go with this page
   void _logout() {
     getIt<LogoutUseCase>().execute();
+    getIt<EntitlementStore>().clear();
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
@@ -65,7 +86,7 @@ class _MainPageState extends State<MainPage> {
       alertHistoryViewModel: getIt<AlertHistoryViewModel>(),
     ),
     RoutinesPage(viewModel: getIt<RoutinesViewModel>()),
-    PerimeterMonitoringPage(viewModel: getIt<PerimeterMonitoringViewModel>()),
+    perimeterMonitoringScreen(),
   ];
 
   @override

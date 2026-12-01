@@ -1,12 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:guardian_plus_app/core/service_locator.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/domain/communication.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/call/call_view_model.dart';
 import 'package:guardian_plus_app/features/mobility_geofencing/presentation/common/mobility_widgets.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_view_model.dart';
-import 'package:guardian_plus_app/features/mobility_geofencing/presentation/perimeter/perimeter_monitoring_page.dart';
+import 'package:guardian_plus_app/features/mobility_geofencing/presentation/navigation/mobility_geofencing_navigation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Direct communication screen (US-23). One page, four faces: video, voice (degraded or requested),
@@ -51,12 +49,7 @@ class _CallPageState extends State<CallPage> {
   }
 
   void _lastLocation() {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (context) => PerimeterMonitoringPage(viewModel: getIt<PerimeterMonitoringViewModel>()),
-      ),
-    );
+    openPerimeterMonitoring(context);
   }
 
   @override

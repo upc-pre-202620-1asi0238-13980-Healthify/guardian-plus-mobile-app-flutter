@@ -2744,4 +2744,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get subscriptionBenefitVitals => 'Historial de signos vitales';
+
+  @override
+  String get planGateLockedTitle => 'Función no incluida en tu plan';
+
+  @override
+  String get planGateAvailableFromGuardianPlus => 'Disponible desde Guardian+';
+
+  @override
+  String get planGateAvailableInCuidadoPro => 'Disponible en Cuidado Pro';
+
+  @override
+  String get planGateUpgrade => 'Mejorar plan';
 }
