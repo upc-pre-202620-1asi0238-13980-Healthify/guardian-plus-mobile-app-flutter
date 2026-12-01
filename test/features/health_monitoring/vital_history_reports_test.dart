@@ -31,7 +31,8 @@ void main() {
       theme: GuardianTheme.light(),
       home: Scaffold(
         body: VitalHistoryPage(
-          viewModel: getIt<VitalHistoryViewModel>(),
+          // The Health page loads it when "Historial" opens
+          viewModel: getIt<VitalHistoryViewModel>()..load(),
           shareReport: ({required report, required careRecipientName, metrics}) async {
             shared.add((report: report, careRecipientName: careRecipientName, metrics: metrics));
           },
@@ -93,7 +94,8 @@ void main() {
       theme: GuardianTheme.light(),
       home: Scaffold(
         body: VitalHistoryPage(
-          viewModel: getIt<VitalHistoryViewModel>(),
+          // The Health page loads it when "Historial" opens
+          viewModel: getIt<VitalHistoryViewModel>()..load(),
           shareReport: ({required report, required careRecipientName, metrics}) async => throw StateError('disk'),
         ),
       ),

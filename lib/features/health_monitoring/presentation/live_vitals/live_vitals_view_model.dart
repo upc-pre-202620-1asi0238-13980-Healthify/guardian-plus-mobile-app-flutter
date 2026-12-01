@@ -10,7 +10,6 @@ import 'package:guardian_plus_app/features/health_monitoring/application/get_vit
 import 'package:guardian_plus_app/features/health_monitoring/application/get_wearable_devices_use_case.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/device_type.dart';
 import 'package:guardian_plus_app/features/health_monitoring/domain/vital_sign_reading.dart';
-import 'package:guardian_plus_app/features/health_monitoring/domain/wearable_device.dart';
 import 'package:guardian_plus_app/features/health_monitoring/presentation/common/live_vitals_state.dart';
 
 /// Latest readings of the care recipient, refreshed every few seconds. Shared by "Inicio" and "Salud › Ahora".
@@ -52,22 +51,18 @@ class LiveVitalsViewModel extends ChangeNotifier {
 
   Future<void> load() async {
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
-    await _refresh();
-    await _loadToday();
+    // Independent requests, so the latest readings do not wait for the day's history
+    await (_refresh(), _loadToday()).wait;
   }
 
   Future<void> _refresh() async {
     final careRecipientId = _careContext.careRecipientProfileId;
-    List<WearableDevice> devices;
-    try {
-      devices = await getWearableDevices.execute(careRecipientId);
-    } catch (_) {
-      devices = const [];
-    }
-    final hasWristband = devices.any((device) => device.deviceType == DeviceType.wristband);
+    // Asked alongside the readings instead of before them
+    final hasWristbandRequest = _hasWristband(careRecipientId);
 
     try {
       final vitals = await getLiveVitalSigns.execute(careRecipientId);
+      final hasWristband = await hasWristbandRequest;
       _emit(_state
           .copyWith(
             isLoading: false,
@@ -81,12 +76,23 @@ class LiveVitalsViewModel extends ChangeNotifier {
               VitalSignReading(id: sign.id, type: sign.type, value: sign.value, measuredAt: sign.measuredAt),
           ]));
     } catch (e) {
+      final hasWristband = await hasWristbandRequest;
       _emit(_state.copyWith(
         isLoading: false,
         hasWristband: hasWristband,
         now: DateTime.now(),
         errorMessage: () => e is ApiException ? e.message : 'No se pudieron cargar los signos vitales',
       ));
+    }
+  }
+
+  // Without the devices the screen just says no wristband is linked
+  Future<bool> _hasWristband(String careRecipientId) async {
+    try {
+      final devices = await getWearableDevices.execute(careRecipientId);
+      return devices.any((device) => device.deviceType == DeviceType.wristband);
+    } catch (_) {
+      return false;
     }
   }
 

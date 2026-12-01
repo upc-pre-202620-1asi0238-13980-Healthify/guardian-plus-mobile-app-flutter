@@ -93,20 +93,27 @@ class VitalHistoryState {
     ];
   }
 
-  // Diastolic readings are shown inside their systolic row ("122/80"), never alone
-  List<VitalSignReading> get recentReadings {
-    final shown = periodReadings
-        .where((reading) =>
+  // Diastolic readings are shown inside their systolic row ("122/80"), never alone. Walked newest first, so
+  // only the readings up to the last few shown are judged
+  List<VitalSignReading> get recentReadings => periodReadings.reversed
+      .where(
+        (reading) =>
             reading.type != VitalSignType.bpDia &&
             filter.includes(reading.type) &&
-            filter.includesState(isWithinRange(reading)))
-        .toList();
-    return shown.sublist(shown.length > _recentCount ? shown.length - _recentCount : 0).reversed.toList();
-  }
+            filter.includesState(isWithinRange(reading)),
+      )
+      .take(_recentCount)
+      .toList();
 
-  VitalSignReading? diastolicFor(VitalSignReading systolic) => readings
-      .where((reading) => reading.type == VitalSignType.bpDia && reading.measuredAt == systolic.measuredAt)
-      .firstOrNull;
+  VitalSignReading? diastolicFor(VitalSignReading systolic) => _diastolicByTime[systolic.measuredAt];
+
+  // Indexed once per list of readings: scanning them all for every systolic row made the history quadratic
+  static final _diastolicIndex = Expando<Map<DateTime, VitalSignReading>>();
+
+  Map<DateTime, VitalSignReading> get _diastolicByTime => _diastolicIndex[readings] ??= {
+    for (final reading in readings.reversed)
+      if (reading.type == VitalSignType.bpDia) reading.measuredAt: reading,
+  };
 
   // Without a known range there is nothing to warn about
   bool isWithinRange(VitalSignReading reading) {

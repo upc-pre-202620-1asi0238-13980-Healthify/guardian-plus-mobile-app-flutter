@@ -29,6 +29,8 @@ class VitalHistoryViewModel extends ChangeNotifier {
   final GetAdherenceUseCase getAdherence;
   final CareContextStore careContextStore;
 
+  // Not loaded here: the Health page loads it when "Historial" opens, so a week of readings is not downloaded
+  // at start-up behind a tab nobody is looking at
   new({
     required this.getVitalSignHistory,
     required this.getLiveVitalSigns,
@@ -37,9 +39,7 @@ class VitalHistoryViewModel extends ChangeNotifier {
     required this.getAlertHistory,
     required this.getAdherence,
     required this.careContextStore,
-  }) {
-    load();
-  }
+  });
 
   // Whose data this screen shows: the signed-in account and the person under its care
   late final CareContext _careContext = careContextStore.require();
@@ -58,14 +58,8 @@ class VitalHistoryViewModel extends ChangeNotifier {
     final careRecipientId = _careContext.careRecipientProfileId;
     _emit(_state.copyWith(isLoading: true, errorMessage: () => null));
 
-    // Ranges only colour the badges; without them the history still makes sense
-    Map<VitalSignType, NormalRange> ranges;
-    try {
-      final live = await getLiveVitalSigns.execute(careRecipientId);
-      ranges = {for (final sign in live.vitalSigns) sign.type: (min: sign.normalMinimum, max: sign.normalMaximum)};
-    } catch (_) {
-      ranges = const {};
-    }
+    // Asked alongside the readings instead of before them
+    final rangesRequest = _normalRanges(careRecipientId);
 
     try {
       // The platform filters by UTC date while the period is drawn on Lima's calendar (UTC−5), so one extra
@@ -75,6 +69,7 @@ class VitalHistoryViewModel extends ChangeNotifier {
         from: DateTime(today.year, today.month, today.day - period.dayCount),
         to: DateTime(today.year, today.month, today.day + 1),
       );
+      final ranges = await rangesRequest;
       if (loadId != _loadId) return;
       _emit(_state.copyWith(isLoading: false, readings: readings, ranges: ranges, period: period, today: today));
     } catch (e) {
@@ -83,6 +78,16 @@ class VitalHistoryViewModel extends ChangeNotifier {
         isLoading: false,
         errorMessage: () => e is ApiException ? e.message : 'No se pudo cargar el historial',
       ));
+    }
+  }
+
+  // Ranges only colour the badges; without them the history still makes sense
+  Future<Map<VitalSignType, NormalRange>> _normalRanges(String careRecipientId) async {
+    try {
+      final live = await getLiveVitalSigns.execute(careRecipientId);
+      return {for (final sign in live.vitalSigns) sign.type: (min: sign.normalMinimum, max: sign.normalMaximum)};
+    } catch (_) {
+      return const {};
     }
   }
 
